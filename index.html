@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krogh Studio</title>
+<style>
+:root{--a1:#6ee7ff;--a2:#9b7bff;--bg:#06070a;--txt:#eef1f6;--mut:#8c93a3;--line:rgba(255,255,255,.075);--glass:rgba(255,255,255,.035);--bad:#ff6b7d;--ok:#5dffb0;--warn:#ffc46b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;color:var(--txt);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1}
+body{min-height:100vh;background:var(--bg);position:relative;overflow-x:hidden;padding-bottom:130px}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(110px);opacity:.28;pointer-events:none;transition:background 1s}
+body::before{width:760px;height:560px;left:-180px;top:-200px;background:var(--a2)}
+body::after{width:720px;height:520px;right:-200px;top:140px;background:var(--a1);opacity:.18}
+.wrap{max-width:1360px;margin:0 auto;padding:16px 22px 20px}
+h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 60px -30px #000c,inset 0 1px 0 #ffffff12}
+.lbl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.hint{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+
+/* top bar */
+header.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:12px 18px}
+@media(max-width:980px){header.top{grid-template-columns:1fr;justify-items:start}}
+.brand{display:flex;align-items:center;gap:14px}
+.orb{width:40px;height:40px;border-radius:50%;position:relative;background:conic-gradient(from 0deg,var(--a1),var(--a2),var(--a1));animation:spin 9s linear infinite;box-shadow:0 0 28px -4px var(--a2)}
+.orb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#0a0b0f}
+.orbw{position:relative;width:40px;height:40px}.orbw .orb{position:absolute;inset:0}
+.orbw i{position:absolute;inset:13px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));z-index:2;opacity:.3;transition:.4s}
+body.live .orbw i{opacity:1;box-shadow:0 0 18px var(--a1)}
+.word{font-size:20px;letter-spacing:.32em;font-weight:300;text-transform:uppercase}
+.word b{font-weight:800;letter-spacing:.22em;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg{display:inline-flex;background:#ffffff0a;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{background:transparent;border:0;padding:7px 15px;border-radius:999px;color:var(--mut);font-size:13px;white-space:nowrap;transition:.15s}
+.seg button:hover{color:var(--txt)}
+.seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06070a;font-weight:700;box-shadow:0 4px 18px -4px var(--a2)}
+.hr{display:flex;align-items:center;gap:16px;justify-self:end}
+.themes{display:flex;gap:7px}
+.themes button{width:16px;height:16px;border-radius:50%;border:2px solid transparent;padding:0;outline:1px solid #ffffff22}
+.themes button.on{border-color:#fff}
+
+/* knobs */
+.knob{display:flex;flex-direction:column;align-items:center;gap:3px;width:72px;user-select:none;touch-action:none;cursor:ns-resize}
+.knob svg{width:60px;height:60px;overflow:visible}
+.kt{fill:none;stroke:#ffffff14;stroke-width:4;stroke-linecap:round}
+.kv{fill:none;stroke:url(#kg);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--a1))}
+.kc{fill:url(#kcap);stroke:#ffffff1f;stroke-width:1}
+.ki{stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.kl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600;text-align:center;white-space:nowrap}
+.kn{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.knob:hover .kl{color:var(--txt)}
+.knob.big{width:84px}.knob.big svg{width:72px;height:72px}
+
+/* stage */
+.stage{margin-top:16px;padding:16px 18px 14px}
+.stage-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{background:#ffffff08;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:#cfd4de;transition:.15s}
+.chips button:hover{border-color:#ffffff30;color:#fff}
+.chips button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06070a;border-color:transparent;font-weight:700}
+.cvw{position:relative;height:clamp(300px,42vh,460px)}
+#eqc{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;background:linear-gradient(180deg,#0a0c11cc,#07080bcc);border:1px solid var(--line);touch-action:none;cursor:ns-resize}
+.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:12px}
+@media(max-width:760px){.mrow{grid-template-columns:repeat(2,1fr)}}
+.mt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px}
+.mt .lbl{font-size:10px}
+.mt .tr{height:5px;border-radius:5px;background:#ffffff0f;position:relative;overflow:hidden}
+.mt .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--a1),var(--a2) 70%,#ff6b7d);border-radius:5px}
+.mt.gr .tr i{left:auto;right:0;background:linear-gradient(270deg,#ffc46b,#ff6b7d)}
+.mt em{font-style:normal;min-width:48px;text-align:right;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.eqread{height:20px;margin-top:8px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sw{position:relative;display:inline-block;cursor:pointer;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.sw i{display:block;width:38px;height:22px;border-radius:12px;background:#ffffff14;position:relative;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfd3da;transition:.2s}
+.sw input:checked+i{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.sw input:checked+i::after{left:19px;background:#fff}
+.btn{background:#ffffff0a;border:1px solid var(--line);border-radius:999px;padding:7px 16px;transition:.15s;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:#ffffff33;background:#ffffff12}
+.btn:disabled{opacity:.38;cursor:default;pointer-events:none}
+.btn.mini{padding:5px 12px;font-size:12px}
+.btn.primary{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06070a;border-color:transparent;font-weight:700}
+.btn.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06070a;border-color:transparent}
+
+/* sections */
+.sec{margin-top:16px;padding:18px}
+.sec-h{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.sec-h h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+@keyframes spin{to{transform:rotate(360deg)}}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:transparent;width:100%;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:var(--tr,#ffffff1a)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff6}
+input[type=range]:focus{outline:none}
+input[type=text],input[type=search]{background:#ffffff0a;border:1px solid var(--line);border-radius:999px;color:var(--txt);padding:8px 16px;font:inherit;min-width:0}
+input[type=text]:focus,input[type=search]:focus{outline:none;border-color:var(--a1)}
+input[type=checkbox]{accent-color:var(--a2);cursor:pointer}
+
+/* effects */
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.fx{background:linear-gradient(180deg,#ffffff0a,#ffffff04);border:1px solid var(--line);border-radius:20px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.fx.off .knobs{opacity:.35;filter:saturate(0)}
+.fx-h{display:flex;align-items:center;gap:10px}
+.fx-h h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;flex:1}
+.pw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;display:grid;place-items:center;padding:0;transition:.2s}
+.pw svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.pw.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;box-shadow:0 0 14px -2px var(--a1)}
+.pw.on svg{stroke:#06070a}
+.fx .d{font-size:11.8px;color:var(--mut);line-height:1.4;min-height:32px}
+.knobs{display:flex;flex-wrap:wrap;gap:8px 4px;justify-content:space-around;transition:.2s}
+
+/* banners & toast */
+#banners{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#banners:empty{display:none}
+.ban{border-radius:14px;padding:10px 14px;border:1px solid #ffc46b44;background:#ffc46b14;color:#ffdca0;font-size:13px}
+.ban.bad{border-color:#ff6b7d55;background:#ff6b7d14;color:#ffb8c0}.ban.info{border-color:#6ee7ff44;background:#6ee7ff10;color:#b6f1ff}
+#toast{position:fixed;left:50%;bottom:118px;transform:translate(-50%,20px);background:#14161cf0;border:1px solid #ffffff22;padding:12px 20px;border-radius:16px;box-shadow:0 20px 60px #000d;opacity:0;pointer-events:none;transition:.25s;max-width:min(680px,92vw);z-index:40;white-space:pre-line;backdrop-filter:blur(16px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.help{margin-top:16px}
+.help summary{cursor:pointer;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.help ol{margin:12px 0 0;padding-left:20px;color:#c3c9d4}.help li{margin:6px 0}
+.help code{background:#ffffff10;padding:1px 6px;border-radius:6px}
+
+/* connect */
+.conn{max-width:760px;margin:18px auto 0;padding:26px}
+.conn h2{font-size:15px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.conn .row1{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+.conn .row1 input{flex:1;min-width:260px}
+.conn .warnbox{margin-top:10px}
+#connect{display:none}
+body.src-drive.disc[data-tab=lib] #connect{display:block}
+body.src-drive.disc #tabLib{display:none}
+body.src-drive #localPanel{display:none}
+body.disc #btnDisc{display:none}
+
+/* library */
+.lib-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1;min-width:240px}
+.crumbs button{background:transparent;border:0;padding:4px 8px;border-radius:8px;color:#cfd4de;font-size:13px}
+.crumbs button:hover{background:#ffffff12;color:#fff}
+.crumbs button:last-of-type{font-weight:700;color:var(--txt)}
+.crumbs .sepc{color:var(--mut)}
+.search{display:flex;gap:6px;align-items:center}
+.search input{width:260px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.selinfo{min-height:20px;margin-bottom:6px}
+.tbl{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0000002a}
+.gr{display:grid;grid-template-columns:34px minmax(0,1fr) 92px 128px;align-items:center;column-gap:8px;padding:0 10px}
+.thead{height:34px;border-bottom:1px solid var(--line);background:#ffffff08}
+.thead button{background:transparent;border:0;text-align:left;color:var(--mut);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:0}
+.thead button:hover{color:var(--txt)}
+.thead button.on{color:var(--a1)}
+.thead button[data-k=size],.thead button[data-k=modifiedTime]{text-align:right}
+.tbody{max-height:54vh;overflow:auto;min-height:60px}
+.row{height:34px;border-bottom:1px solid #ffffff08;cursor:default;user-select:none}
+.row:hover{background:#ffffff08}
+.row.sel{background:linear-gradient(90deg,#ffffff14,#ffffff0a);box-shadow:inset 3px 0 0 var(--a1)}
+.row .nm{display:flex;gap:8px;align-items:center;min-width:0}
+.row .ic{width:18px;text-align:center;color:var(--a1);flex:none}
+.row .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.fld .tx{font-weight:600}
+.row.fld .nm{cursor:pointer}
+.row.fld .nm:hover .tx{color:var(--a1)}
+.row .sz,.row .md{text-align:right;color:var(--mut);font-size:12.5px;white-space:nowrap}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+
+/* lokale kilder */
+.lcroots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.lcroots:empty{display:none}
+.lcroot{display:flex;align-items:center;gap:8px;padding:4px 5px 4px 12px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;max-width:100%}
+.lcroot.needs{border-color:#ffc46b66}
+.lcroot .lcn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.dropping{outline:2px dashed var(--a1);outline-offset:-6px}
+
+/* playlists */
+.lists-grid{display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media(max-width:820px){.lists-grid{grid-template-columns:1fr}}
+.lnav{display:flex;flex-direction:column;gap:6px}
+.lnav button{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:9px 14px;text-align:left;display:flex;gap:8px}
+.lnav button:hover{border-color:#ffffff30}
+.lnav button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06070a;font-weight:700;border-color:transparent}
+.lnav .lnm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lh h3{font-size:16px;margin-right:6px}
+.lrow{display:grid;grid-template-columns:34px minmax(0,1fr) 80px auto;align-items:center;gap:8px;height:34px;padding:0 8px;border-bottom:1px solid #ffffff08}
+.lrow:hover{background:#ffffff08}
+.lrow .ln{color:var(--mut);text-align:right;font-size:12px}
+.lrow .lt{background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0}
+.lrow .lt:hover{color:var(--a1)}
+.lrow .ls{color:var(--mut);font-size:12px;text-align:right}
+.lrow .la{display:flex;gap:2px}
+.lrow .la button{background:transparent;border:0;color:var(--mut);padding:3px 7px;border-radius:8px}
+.lrow .la button:hover{background:#ffffff14;color:#fff}
+
+/* modal */
+.ovl{position:fixed;inset:0;background:#000a;z-index:30;display:grid;place-items:center;padding:16px}
+.mdl{width:min(720px,94vw);max-height:86vh;display:flex;flex-direction:column;padding:20px;background:#0f1117f2}
+.mdl h3{font-size:15px;margin-bottom:12px}
+.mdl .mb{overflow:auto;min-height:40px}
+.mdl .mf{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.pick{display:flex;flex-direction:column;gap:4px}
+.pick button{background:#ffffff08;border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick button:hover{border-color:#ffffff33}
+.ptab{width:100%;border-collapse:collapse;font-size:12.5px}
+.ptab td,.ptab th{padding:4px 8px;border-bottom:1px solid #ffffff0d;text-align:left;vertical-align:top;word-break:break-word}
+.ptab th{color:var(--mut);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.ptab .nw{color:var(--ok)}
+
+/* player bar */
+.pbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;border-radius:22px;padding:10px 18px;background:#0b0c11e6}
+.prow{display:grid;grid-template-columns:minmax(150px,1.1fr) auto minmax(200px,2fr) 150px auto;gap:16px;align-items:center}
+@media(max-width:1000px){.prow{grid-template-columns:1fr auto;}.pseek{grid-column:1/-1;order:5}}
+.ptitle{min-width:0}
+#pTitle{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pSub{font-size:12px;color:var(--mut);min-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pctl{display:flex;align-items:center;gap:6px}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid transparent;background:transparent;display:grid;place-items:center;padding:0;color:var(--mut)}
+.ib:hover{color:#fff;background:#ffffff10}
+.ib.on{color:var(--a1)}
+.ib svg{width:18px;height:18px;fill:currentColor}
+.ib.big{width:46px;height:46px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#06070a;box-shadow:0 0 24px -6px var(--a1)}
+.ib.big:hover{color:#06070a;background:linear-gradient(135deg,var(--a1),var(--a2));filter:brightness(1.12)}
+.ib.big svg{width:22px;height:22px}
+.pseek{display:flex;align-items:center;gap:10px}
+.pseek span{font-size:12px;color:var(--mut);min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.pvol{display:flex;align-items:center;gap:8px}
+.pvol svg{width:18px;height:18px;fill:var(--mut);flex:none}
+.pvol span{font-size:12px;color:var(--mut);min-width:34px;text-align:right}
+.qpanel{max-height:38vh;overflow:auto;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.qrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;height:30px;padding:0 6px;border-radius:8px}
+.qrow:hover{background:#ffffff0a}
+.qrow.cur{background:#ffffff12;box-shadow:inset 3px 0 0 var(--a1)}
+.qrow .qn{color:var(--mut);text-align:right;font-size:12px}
+.qrow .qt{background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0}
+.qrow .qx{background:transparent;border:0;color:var(--mut);padding:2px 8px;border-radius:8px}
+.qrow .qx:hover{color:#fff;background:#ffffff14}
+</style>
+</head>
+<body class="disc">
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="kg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient>
+  <radialGradient id="kcap" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#2d313b"/><stop offset="1" stop-color="#0d0f13"/></radialGradient>
+</defs></svg>
+<div class="wrap">
+  <header class="top glass">
+    <div class="brand"><div class="orbw"><div class="orb"></div><i></i></div><div class="word"><b>Krogh</b> Studio</div></div>
+    <div class="seg tabs" id="tabs">
+      <button data-t="lib">Bibliotek</button><button data-t="lists">Lister</button><button data-t="fx">Lyd og effekter</button>
+    </div>
+    <div class="hr">
+      <button class="btn mini" id="btnDisc" title="Glem forbindelsen til Drev i denne session">Afbryd</button>
+      <div class="themes" id="themes"><button data-t="aurora" style="background:linear-gradient(135deg,#6ee7ff,#9b7bff)"></button><button data-t="ember" style="background:linear-gradient(135deg,#ffb36b,#ff5f7e)"></button><button data-t="mint" style="background:linear-gradient(135deg,#7dffb3,#35c9ff)"></button></div>
+      <div id="masterK"></div>
+    </div>
+  </header>
+  <div id="banners"></div>
+
+  <section class="sec glass" id="tabSrc" data-tab="lib">
+    <div class="sec-h" style="margin-bottom:0">
+      <div class="seg" id="srcSeg"><button type="button" data-s="local" class="on">Pc og diske</button><button type="button" data-s="drive">Google Drev</button></div>
+    </div>
+    <div id="localPanel" style="margin-top:14px">
+      <div class="toolbar" style="margin:0 0 10px">
+        <button class="btn primary mini" id="lcDir" type="button">Tilføj mappe</button>
+        <button class="btn mini" id="lcFiles" type="button">Tilføj filer</button>
+        <span class="hint">Eller træk filer og mapper hertil. Filerne læses kun, når du afspiller dem, og de ændres eller kopieres aldrig.</span>
+      </div>
+      <div class="lcroots" id="lcRoots"></div>
+      <div class="hint" id="lcStatus"></div>
+      <input type="file" id="localFiles" multiple hidden accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.wma">
+      <input type="file" id="localDir" webkitdirectory multiple hidden>
+    </div>
+  </section>
+
+  <section class="sec glass conn" id="connect">
+    <h2>Forbind til Google Drev</h2>
+    <p class="hint">Krogh Studio afspiller musik direkte fra dit eget Google Drev. Lyden hentes kun, når du afspiller en sang, og gemmes ikke på disken. Indsæt dit OAuth-klient-id og tryk på knappen.</p>
+    <div class="row1">
+      <input type="text" id="clientId" placeholder="OAuth-klient-id (slutter på .apps.googleusercontent.com)" autocomplete="off" spellcheck="false">
+      <button class="btn primary" id="connectBtn">Forbind til Drev</button>
+    </div>
+    <div class="ban bad warnbox" id="fileWarn" hidden>Siden er åbnet som en lokal fil. Google-login virker kun, når siden åbnes over https eller http://localhost. Åbn den fra en lokal webserver, fx http://localhost:8080/KroghMusik.html.</div>
+    <details class="help">
+      <summary>Sådan får du et klient-id</summary>
+      <ol>
+        <li>Opret et projekt i Google Cloud Console og aktivér Google Drive API.</li>
+        <li>Sæt skærmen til OAuth-samtykke op, og tilføj dig selv som testbruger.</li>
+        <li>Opret et OAuth-klient-id af typen Webapplikation.</li>
+        <li>Tilføj adressen, du åbner siden fra (fx http://localhost:8080), under tilladte JavaScript-oprindelser.</li>
+        <li>Indsæt klient-id'et ovenfor og tryk på Forbind til Drev. Id'et gemmes kun i denne browser.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="sec glass" id="tabLib" data-tab="lib">
+    <div class="lib-top">
+      <div class="crumbs" id="crumbs"></div>
+      <form class="search" id="searchForm"><input type="search" id="q" placeholder="Søg i hele Drev (kun lyd)" autocomplete="off"><button class="btn mini" type="submit">Søg</button><button class="btn mini" type="button" id="qClear">Ryd</button></form>
+    </div>
+    <div class="toolbar" id="libBar">
+      <button class="btn primary mini" id="bPlay">Afspil</button>
+      <button class="btn mini" id="bQueue">Føj til kø</button>
+      <button class="btn mini" id="bToList">Føj til liste</button>
+      <button class="btn mini" id="bMove">Flyt til mappe</button>
+      <button class="btn mini" id="bNew">Ny mappe</button>
+      <button class="btn mini" id="bRename">Omdøb</button>
+      <button class="btn mini" id="bDl">Download</button>
+      <button class="btn mini" id="bArtist">Sortér efter kunstner</button>
+      <button class="btn mini" id="bUndo">Fortryd sidste flytning</button>
+      <button class="btn mini" id="bRefresh">Opdater</button>
+    </div>
+    <div class="selinfo hint" id="selInfo"></div>
+    <div class="tbl">
+      <div class="thead gr"><input type="checkbox" id="selAll" title="Vælg alle"><button data-k="name">Navn</button><button data-k="size">Størrelse</button><button data-k="modifiedTime">Ændret</button></div>
+      <div class="tbody" id="rows" tabindex="0"></div>
+    </div>
+    <div class="hint" id="libStatus" style="margin-top:8px"></div>
+  </section>
+
+  <section class="sec glass" id="tabLists" data-tab="lists" hidden>
+    <div class="sec-h"><h2>Spillelister</h2><span class="hint" id="listStatus"></span><span class="sp"></span><button class="btn primary mini" id="lNew">Ny liste</button></div>
+    <div class="lists-grid"><div class="lnav" id="listNav"></div><div id="listView"></div></div>
+  </section>
+
+  <section class="stage glass" id="tabFx1" data-tab="fx" hidden>
+    <div class="stage-h">
+      <div class="chips" id="presets"></div><span class="sp"></span>
+      <span class="hint">Træk i kurven · hjul = bredde</span>
+      <label class="sw" title="Equalizer til/fra"><input type="checkbox" id="eqOn"><i></i></label>
+      <button class="btn mini" id="eqReset">Nulstil</button>
+    </div>
+    <div class="cvw"><canvas id="eqc"></canvas></div>
+    <div class="eqread" id="eqread">&nbsp;</div>
+    <div class="mrow">
+      <div class="mt"><span class="lbl">Ind</span><div class="tr"><i id="mIn"></i></div><em id="mInV">–</em></div>
+      <div class="mt gr"><span class="lbl">Komp</span><div class="tr"><i id="mComp"></i></div><em id="mCompV">0 dB</em></div>
+      <div class="mt gr"><span class="lbl">Limiter</span><div class="tr"><i id="mLim"></i></div><em id="mLimV">0 dB</em></div>
+      <div class="mt"><span class="lbl">Ud</span><div class="tr"><i id="mOut"></i></div><em id="mOutV">–</em></div>
+    </div>
+  </section>
+
+  <section class="sec glass" id="tabFx2" data-tab="fx" hidden>
+    <div class="sec-h"><h2>Effekter</h2><span class="hint">Højpas → EQ → bas/klarhed → kompressor → bredde → rum → limiter</span></div>
+    <div class="fxgrid" id="fxgrid"></div>
+  </section>
+</div>
+
+<div class="pbar glass" id="player">
+  <div class="qpanel" id="queuePanel" hidden></div>
+  <div class="prow">
+    <div class="ptitle"><div id="pTitle">Ingen sang valgt</div><div id="pSub"></div></div>
+    <div class="pctl">
+      <button class="ib" id="pShuf" title="Bland"></button>
+      <button class="ib" id="pPrev" title="Forrige"></button>
+      <button class="ib big" id="pPlay" title="Afspil / pause (mellemrum)"></button>
+      <button class="ib" id="pNext" title="Næste"></button>
+      <button class="ib" id="pRep" title="Gentag"></button>
+    </div>
+    <div class="pseek"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" step="1" value="0" title="Spol"><span id="tDur">0:00</span></div>
+    <div class="pvol"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" id="vol" min="0" max="100" step="1" title="Lydstyrke"><span id="volV"></span></div>
+    <button class="btn mini" id="qBtn">Kø (0)</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const dB=x=>Math.pow(10,x/20), toDb=x=>20*Math.log10(Math.max(x,1e-9));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function deepMerge(base,over){
+  if(Array.isArray(over))return over.slice();
+  if(over&&typeof over==='object'){const o=Array.isArray(base)?{}:{...base};for(const k in over)o[k]=deepMerge(base?base[k]:undefined,over[k]);return o}
+  return over===undefined?base:over;
+}
+let toastT;
+function toast(msg,ms=3800){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+/* lille DOM-hjælper: al tekst sættes som tekstnoder, aldrig som html */
+function h(tag,props,...ch){
+  const e=document.createElement(tag);
+  if(props)for(const k in props){const v=props[k];
+    if(k==='class')e.className=v;else if(k==='text')e.textContent=v;
+    else if(k.slice(0,2)==='on'&&typeof v==='function')e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
+  for(const c of ch.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return e;
+}
+const fmtSize=b=>{if(b==null||b===''||isNaN(+b))return'';b=+b;if(b<1024)return b+' B';const u=['KB','MB','GB','TB'];let i=-1;do{b/=1024;i++}while(b>=1024&&i<3);return b.toFixed(b<10?1:0).replace('.',',')+' '+u[i]};
+const fmtDate=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('da-DK',{year:'numeric',month:'short',day:'numeric'})};
+const fmtTime=t=>{if(!isFinite(t)||t<0)return'0:00';const m=Math.floor(t/60),s=Math.floor(t%60);if(m>=60)return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(s).padStart(2,'0');return m+':'+String(s).padStart(2,'0')};
+const baseName=n=>String(n||'').replace(/\.[A-Za-z0-9]{2,5}$/,'');
+const AUDIO_EXT=/\.(mp3|m4a|aac|flac|wav|ogg|wma)$/i;
+const isAudio=f=>!!f&&f.mimeType!=='application/vnd.google-apps.folder'&&(/audio\//i.test(f.mimeType||'')||AUDIO_EXT.test(f.name||''));
+const isWma=f=>!!f&&(/\.wma$/i.test(f.name||'')||/x-ms-wma/i.test(f.mimeType||''));
+const MIMES={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',flac:'audio/flac',wav:'audio/wav',ogg:'audio/ogg',wma:'audio/x-ms-wma'};
+const trackOf=f=>({id:f.id,name:f.name,size:f.size,mimeType:f.mimeType,modifiedTime:f.modifiedTime});
+async function pool(arr,n,fn){let i=0;const w=Array.from({length:Math.min(n,arr.length)},async()=>{while(i<arr.length){const x=arr[i++];await fn(x)}});await Promise.all(w)}
+const safeJson=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}};
+
+/* ================= state ================= */
+const EQ_F=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+const EQ_N=EQ_F.length,EQ_Q=3.4,PRESET_F=[60,120,300,800,2000,4500,8000,12000];
+let EQA=new Array(EQ_N).fill(0),_dm=null;
+function dummy(){if(!_dm){const oc=new OfflineAudioContext(1,1,48000);
+  _dm={f:EQ_F.map(f=>{const b=oc.createBiquadFilter();b.type='peaking';b.frequency.value=f;b.Q.value=EQ_Q;return b}),m:new Float32Array(EQ_N),p:new Float32Array(EQ_N),fr:Float32Array.from(EQ_F)}}return _dm}
+/* Streng-kurven (c) realiseres af 31 filtre. Gain pr. filter korrigeres, så den faktiske kurve rammer strengen trods overlap. */
+function solveEq(){
+  const d=dummy(),c=S.fx.eq.c,a=c.slice();
+  for(let it=0;it<10;it++){
+    d.f.forEach((f,i)=>f.gain.value=a[i]);const act=new Float32Array(EQ_N);
+    d.f.forEach(f=>{f.getFrequencyResponse(d.fr,d.m,d.p);for(let i=0;i<EQ_N;i++)act[i]+=20*Math.log10(d.m[i])});
+    for(let i=0;i<EQ_N;i++)a[i]=clamp(a[i]+(c[i]-act[i])*.7,-30,30)}
+  EQA=a;
+}
+function curveFrom(g8){return EQ_F.map(f=>{const l=Math.log(f);if(f<=PRESET_F[0])return g8[0];if(f>=PRESET_F[7])return g8[7];
+  for(let i=0;i<7;i++){if(f<=PRESET_F[i+1]){const t=(l-Math.log(PRESET_F[i]))/(Math.log(PRESET_F[i+1])-Math.log(PRESET_F[i]));return Math.round((g8[i]+(g8[i+1]-g8[i])*t)*10)/10}}return 0})}
+function defaultFx(){return{
+  in:0, vol:75,
+  hpf:{on:true,f:45},
+  eq:{on:true,c:Array(EQ_N).fill(0)},
+  comp:{on:false,thr:-24,ratio:3,knee:20,atk:10,rel:200,makeup:0},
+  bass:{on:false,amt:35,f:90},
+  air:{on:false,amt:25},
+  width:{on:true,w:100},
+  loud:{on:false,amt:40},
+  room:{on:false,amt:15},
+  lim:{on:true,ceil:-2}
+}}
+const PRESETS=[
+ {n:'Neutral',d:'Ingen farvning, udgangspunkt',fx:{}},
+ {n:'Explorer Varm',d:'Rund bund, glat top, til hverdag',fx:{hpf:{on:true,f:55},eq:{g:[-1,2,0,-.5,0,.5,.5,1]},comp:{on:true,thr:-22,ratio:2.5,knee:24,atk:15,rel:250,makeup:2},bass:{on:true,amt:30,f:90},air:{on:true,amt:15},width:{w:110}}},
+ {n:'Fest',d:'Mere fylde, bredde og punch',fx:{hpf:{on:true,f:60},eq:{g:[0,2,-1.5,-1,0,1,2,2]},comp:{on:true,thr:-26,ratio:4,knee:18,atk:8,rel:150,makeup:3},bass:{on:true,amt:55,f:100},air:{on:true,amt:30},width:{w:140},loud:{on:true,amt:55},room:{on:true,amt:8},lim:{on:true,ceil:-1.5}}},
+ {n:'Natlytning',d:'Kraftig komprimering, lav dynamik',fx:{hpf:{on:true,f:70},eq:{g:[-2,1,0,0,0,-1,-1,-2]},comp:{on:true,thr:-32,ratio:6,knee:30,atk:5,rel:300,makeup:5},bass:{on:true,amt:20,f:90},loud:{on:true,amt:60},width:{w:80},lim:{on:true,ceil:-4}}},
+ {n:'Tale / podcast',d:'Klar stemme, mono',fx:{hpf:{on:true,f:110},eq:{g:[-6,-3,1,2,3,2,0,-1]},comp:{on:true,thr:-26,ratio:3.5,knee:20,atk:6,rel:180,makeup:3},width:{w:0}}},
+ {n:'Klar & detaljeret',d:'Luft i toppen, let komprimering',fx:{hpf:{on:true,f:50},eq:{g:[0,0,-1,0,1.5,2,2.5,3]},comp:{on:true,thr:-18,ratio:2,knee:24,atk:20,rel:250,makeup:1},bass:{on:true,amt:15,f:90},air:{on:true,amt:40},width:{w:115}}},
+];
+const LS='krogh-studio-v1';           // lydindstillinger
+const LS_CID='krogh-musik-clientid';  // OAuth-klient-id
+const LS_PREF='krogh-musik-prefs';    // visning, bland, gentag
+const LS_UNDO='krogh-musik-undo';     // sidste flytning
+const LS_LISTS='krogh-musik-lister-cache';
+let S={fx:defaultFx(),preset:'',theme:'aurora'};
+try{const raw=localStorage.getItem(LS);if(raw){S=deepMerge(S,JSON.parse(raw))}}catch(e){}
+if(!S.fx||!S.fx.eq||!Array.isArray(S.fx.eq.c)||S.fx.eq.c.length!==EQ_N){S.fx=deepMerge(defaultFx(),Object.assign({},S.fx||{},{eq:{on:true,c:Array(EQ_N).fill(0)}}))}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify({fx:S.fx,preset:S.preset,theme:S.theme}))}catch(e){}},300)};
+const P=Object.assign({shuffle:false,repeat:'off',sortK:'name',sortD:1,tab:'lib'},safeJson(LS_PREF,{}));
+const saveP=()=>lsSet(LS_PREF,P);
+
+/* ================= DSP helpers ================= */
+const irCache={};
+function irData(sr){
+  if(irCache[sr])return irCache[sr];
+  const len=Math.floor(sr*1.4),ch=[new Float32Array(len),new Float32Array(len)];let s=12345;
+  const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296*2-1};
+  for(const a of ch){let y=0;for(let i=0;i<len;i++){const t=i/sr,env=Math.exp(-t*4.6)*(1-Math.exp(-t*90));y+=.33*(rnd()*env-y);a[i]=y*2.2}}
+  return irCache[sr]=ch;
+}
+function satCurve(k,bias){const n=2048,c=new Float32Array(n),b=Math.tanh(bias||0);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x+(bias||0))-b}return c}
+/* Chromes DynamicsCompressor har indbygget (delvis) auto-makeup. Vi måler den og trækker den fra, så "Makeup" er rent og ens. */
+const mkCache=new Map(),mkPend=new Set();
+function mkEstimate(thr,ratio){return -0.6*thr*(1-1/ratio)}
+async function measureMakeup(thr,knee,ratio){
+  const sr=44100,oc=new OfflineAudioContext(1,Math.round(sr*.5),sr),o=oc.createOscillator(),g=oc.createGain(),c=oc.createDynamicsCompressor();
+  o.frequency.value=440;g.gain.value=dB(-85);c.threshold.value=thr;c.knee.value=knee;c.ratio.value=ratio;
+  o.connect(g).connect(c).connect(oc.destination);o.start();
+  const b=await oc.startRendering(),d=b.getChannelData(0);let s=0,n=0;
+  for(let i=d.length-Math.round(sr*.15);i<d.length;i++){s+=d[i]*d[i];n++}
+  return toDb(Math.sqrt(s/n)/(dB(-85)*Math.SQRT1_2));
+}
+function makeupDb(thr,knee,ratio){
+  const key=thr+'|'+knee+'|'+ratio;
+  if(mkCache.has(key))return mkCache.get(key);
+  if(!mkPend.has(key)){mkPend.add(key);
+    measureMakeup(thr,knee,ratio).then(v=>{mkCache.set(key,isFinite(v)?v:mkEstimate(thr,ratio))}).catch(()=>mkCache.set(key,mkEstimate(thr,ratio))).finally(()=>{mkPend.delete(key);Engine.applyAll()})}
+  return mkEstimate(thr,ratio);
+}
+
+/* ================= Chain: DSP-kæden mellem afspilleren og Windows' standardudgang ================= */
+class Chain{
+  constructor(mediaEl){
+    this.ctx=new AudioContext({latencyHint:'playback'});
+    const c=this.ctx,G=(v=1)=>{const g=c.createGain();g.gain.value=v;return g},
+      B=(t,f,q=.707)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b};
+    this.inG=G();this.inG.channelCount=2;this.inG.channelCountMode='explicit';this.inG.channelInterpretation='speakers';
+    this.hpf=B('highpass',45);
+    this.eq=EQ_F.map(f=>B('peaking',f,EQ_Q));
+    this.loLo=B('lowshelf',110,.7);this.loHi=B('highshelf',9000,.7);
+    this.sum=G();
+    // bas-forstærker (parallel overtoner)
+    this.bLp=B('lowpass',90);this.bDrv=G(6);this.bSh=c.createWaveShaper();this.bSh.curve=satCurve(2.5,.2);this.bSh.oversample='4x';
+    this.bBp=B('bandpass',200,.5);this.bG=G(0);
+    // klarhed (exciter)
+    this.aHp=B('highpass',5000);this.aDrv=G(5);this.aSh=c.createWaveShaper();this.aSh.curve=satCurve(3,.1);this.aSh.oversample='4x';
+    this.aHp2=B('highpass',5500);this.aG=G(0);
+    // kompressor
+    this.comp=c.createDynamicsCompressor();this.mk=G();
+    // bredde / kanal-matrix
+    this.split=c.createChannelSplitter(2);this.merge=c.createChannelMerger(2);
+    this.LL=G();this.RL=G(0);this.LR=G(0);this.RR=G();
+    // rum
+    this.conv=c.createConvolver();const ir=irData(c.sampleRate),buf=c.createBuffer(2,ir[0].length,c.sampleRate);
+    buf.copyToChannel(ir[0],0);buf.copyToChannel(ir[1],1);this.conv.buffer=buf;
+    this.rDry=G();this.rWet=G(0);this.rSum=G();
+    // limiter
+    this.lim=c.createDynamicsCompressor();this.limMk=G();
+    // udgang
+    this.vol=G(1);this.out=G();
+    this.anIn=c.createAnalyser();this.anIn.fftSize=4096;this.anIn.smoothingTimeConstant=.82;this.anIn.minDecibels=-100;this.anIn.maxDecibels=-20;
+    this.anOut=c.createAnalyser();this.anOut.fftSize=4096;this.anOut.smoothingTimeConstant=.82;this.anOut.minDecibels=-100;this.anOut.maxDecibels=-20;
+    // forbind
+    this.inG.connect(this.hpf);let p=this.hpf;for(const f of this.eq){p.connect(f);p=f}
+    p.connect(this.loLo);this.loLo.connect(this.loHi);this.loHi.connect(this.sum);
+    this.loHi.connect(this.bLp);this.bLp.connect(this.bDrv);this.bDrv.connect(this.bSh);this.bSh.connect(this.bBp);this.bBp.connect(this.bG);this.bG.connect(this.sum);
+    this.loHi.connect(this.aHp);this.aHp.connect(this.aDrv);this.aDrv.connect(this.aSh);this.aSh.connect(this.aHp2);this.aHp2.connect(this.aG);this.aG.connect(this.sum);
+    this.sum.connect(this.comp);this.comp.connect(this.mk);this.mk.connect(this.split);
+    this.split.connect(this.LL,0);this.split.connect(this.LR,0);this.split.connect(this.RL,1);this.split.connect(this.RR,1);
+    this.LL.connect(this.merge,0,0);this.RL.connect(this.merge,0,0);this.LR.connect(this.merge,0,1);this.RR.connect(this.merge,0,1);
+    this.merge.connect(this.rDry);this.merge.connect(this.conv);this.conv.connect(this.rWet);this.rDry.connect(this.rSum);this.rWet.connect(this.rSum);
+    this.rSum.connect(this.lim);this.lim.connect(this.limMk);
+    this.inG.connect(this.anIn);this.limMk.connect(this.anOut);
+    this.limMk.connect(this.vol);this.vol.connect(this.out);this.out.connect(c.destination);
+    // kilde: afspillerens <audio>-element -> kæden
+    this.src=c.createMediaElementSource(mediaEl);this.src.connect(this.inG);
+  }
+  applyFx(fx){
+    const t=this.ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.02);
+    set(this.inG.gain,dB(fx.in));
+    set(this.hpf.frequency,fx.hpf.on?fx.hpf.f:10);
+    this.eq.forEach((f,i)=>set(f.gain,fx.eq.on?EQA[i]:0));
+    set(this.loLo.gain,fx.loud.on?fx.loud.amt/100*7:0);set(this.loHi.gain,fx.loud.on?fx.loud.amt/100*4:0);
+    set(this.bLp.frequency,fx.bass.f);set(this.bBp.frequency,fx.bass.f*2.2);set(this.bG.gain,fx.bass.on?fx.bass.amt/100*2.2:0);
+    set(this.aG.gain,fx.air.on?fx.air.amt/100*.9:0);
+    const cp=fx.comp;
+    if(cp.on){set(this.comp.threshold,cp.thr);set(this.comp.knee,cp.knee);set(this.comp.ratio,cp.ratio);set(this.comp.attack,cp.atk/1000);set(this.comp.release,cp.rel/1000);
+      set(this.mk.gain,dB(cp.makeup-makeupDb(cp.thr,cp.knee,cp.ratio)))}
+    else{set(this.comp.threshold,0);set(this.comp.knee,0);set(this.comp.ratio,1);set(this.mk.gain,dB(-makeupDb(0,0,1)))}
+    const lm=fx.lim;
+    if(lm.on){set(this.lim.threshold,lm.ceil);set(this.lim.knee,0);set(this.lim.ratio,20);set(this.lim.attack,.003);set(this.lim.release,.09);set(this.limMk.gain,dB(-makeupDb(lm.ceil,0,20)))}
+    else{set(this.lim.threshold,0);set(this.lim.knee,0);set(this.lim.ratio,1);set(this.limMk.gain,dB(-makeupDb(0,0,1)))}
+    const w=(fx.width.on?fx.width.w:100)/100,a=(1+w)/2,b=(1-w)/2;
+    set(this.LL.gain,a);set(this.RL.gain,b);set(this.LR.gain,b);set(this.RR.gain,a);
+    set(this.rWet.gain,fx.room.on?fx.room.amt/100*.55:0);
+    set(this.vol.gain,Math.pow(clamp(fx.vol,0,100)/100,2));
+  }
+  resume(){return this.ctx.state==='running'?Promise.resolve():this.ctx.resume().catch(()=>{})}
+}
+
+/* ================= Engine ================= */
+const Engine={
+  chain:null,
+  /* Kæden oprettes først ved første afspilning (kræver brugerhandling) */
+  ensure(){if(!this.chain){this.chain=new Chain(Player.audio);this.applyAll()}return this.chain},
+  monitor(){return this.chain},
+  applyAll(){if(this.chain)this.chain.applyFx(S.fx)}
+};
+
+/* ================= Drive (REST v3, alle kald går gennem Drive.req) ================= */
+const Drive={
+  API:'https://www.googleapis.com/drive/v3',UP:'https://www.googleapis.com/upload/drive/v3',
+  SCOPE:'https://www.googleapis.com/auth/drive',FOLDER:'application/vnd.google-apps.folder',
+  FIELDS:'id,name,mimeType,size,modifiedTime,parents',
+  clientId:'',token:null,exp:0,on:false,tc:null,tcId:'',gsiP:null,refreshP:null,_cb:null,_ecb:null,onAuthLost:null,
+  esc:s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),
+  qs(o){return Object.entries(o).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&')},
+  setToken(tok,sec){this.token=tok;this.exp=Date.now()+(+sec||3600)*1000;this.on=true},
+  loadGsi(){
+    if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return Promise.resolve();
+    if(this.gsiP)return this.gsiP;
+    this.gsiP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();
+      s.onerror=()=>{this.gsiP=null;rej(new Error('Kunne ikke hente Google Identity Services.'))};document.head.appendChild(s)});
+    return this.gsiP;
+  },
+  async requestToken(prompt){
+    await this.loadGsi();
+    return new Promise((res,rej)=>{
+      if(!this.tc||this.tcId!==this.clientId){this.tcId=this.clientId;
+        this.tc=window.google.accounts.oauth2.initTokenClient({client_id:this.clientId,scope:this.SCOPE,callback:r=>this._cb&&this._cb(r),error_callback:e=>this._ecb&&this._ecb(e)})}
+      this._cb=r=>{if(!r||r.error)rej(new Error((r&&(r.error_description||r.error))||'Login mislykkedes'));else{this.setToken(r.access_token,r.expires_in);res(r.access_token)}};
+      this._ecb=e=>rej(new Error('Login blev afbrudt eller blokeret ('+((e&&e.type)||'ukendt')+')'));
+      try{this.tc.requestAccessToken({prompt})}catch(e){rej(e)}
+    });
+  },
+  /* første forbindelse (kaldes fra knap) */
+  async connect(){await this.requestToken('');this.on=true},
+  disconnect(){this.token=null;this.exp=0;this.on=false},
+  async ensureToken(force){
+    if(this.token&&!force&&(this.exp===0||Date.now()<this.exp-60000))return this.token;
+    if(!this.clientId)return force?null:this.token;
+    if(!this.refreshP)this.refreshP=this.requestToken('').finally(()=>{this.refreshP=null});
+    return this.refreshP;
+  },
+  async err(r,fallback){let msg=fallback||('Drev-fejl '+r.status);try{const j=await r.json();if(j&&j.error&&j.error.message)msg=j.error.message}catch(e){}
+    return Object.assign(new Error(msg),{status:r.status})},
+  /* ENESTE indgang til nettet. Fornyer token ved 401 (én gang), backoff ved 403-rate-limit, 429 og 5xx. */
+  async req(url,init={},st={}){
+    st.auth=st.auth||0;st.back=st.back||0;
+    let tok=null;
+    try{tok=await this.ensureToken()}catch(e){e.code='AUTH';if(this.onAuthLost)this.onAuthLost(e);throw e}
+    const headers=Object.assign({},init.headers||{});if(tok)headers.Authorization='Bearer '+tok;
+    let r;
+    try{r=await window.fetch(url,Object.assign({},init,{headers}))}
+    catch(e){if(st.back<3){st.back++;await sleep(400*Math.pow(2,st.back));return this.req(url,init,st)}throw e}
+    if(r.status===401){
+      if(st.auth<1){st.auth++;this.token=null;this.exp=0;return this.req(url,init,st)}
+      const e=await this.err(r,'Ikke logget ind på Drev');e.code='AUTH';if(this.onAuthLost)this.onAuthLost(e);throw e}
+    if(r.status===429||r.status>=500||r.status===403){
+      let rate=r.status!==403;
+      if(r.status===403){try{const j=await r.clone().json(),e0=j&&j.error,rs=(e0&&e0.errors&&e0.errors[0]&&e0.errors[0].reason)||(e0&&e0.status)||'';rate=/ratelimit|rate_limit|quota/i.test(rs)}catch(e){}}
+      if(rate&&st.back<5){st.back++;let ra=0;try{ra=+r.headers.get('Retry-After')||0}catch(e){}
+        await sleep(ra?ra*1000:Math.min(16000,500*Math.pow(2,st.back))+Math.random()*300);return this.req(url,init,st)}
+    }
+    if(!r.ok)throw await this.err(r);
+    return r;
+  },
+  async json(url,init){const r=await this.req(url,init);return r.status===204?null:r.json()},
+  async listAll(q,o={}){
+    const fields=o.fields||this.FIELDS;let out=[],pt=null;
+    do{const j=await this.json(this.API+'/files?'+this.qs({q,fields:'nextPageToken,files('+fields+')',pageSize:1000,pageToken:pt,orderBy:o.orderBy}));
+      for(const f of (j&&j.files)||[])out.push(f);pt=j&&j.nextPageToken;if(o.onPage)o.onPage(out.length)}while(pt);
+    return out;
+  },
+  children(id,onPage){return this.listAll("'"+this.esc(id)+"' in parents and trashed=false and 'me' in owners",{onPage})},
+  folders(id){return this.listAll("'"+this.esc(id)+"' in parents and trashed=false and 'me' in owners and mimeType='"+this.FOLDER+"'",{orderBy:'name',fields:'id,name,parents'})},
+  async search(term,onPage){
+    const q="name contains '"+this.esc(term)+"' and trashed=false and mimeType!='"+this.FOLDER+"' and (mimeType contains 'audio/' or mimeType='application/octet-stream' or mimeType='video/x-ms-asf')";
+    return (await this.listAll(q,{onPage})).filter(isAudio);
+  },
+  /* Computer-rødder har ingen forælder og er ikke Mit Drev: find dem via alle egne mapper */
+  async computers(onPage){
+    const root=await this.json(this.API+'/files/root?fields=id');
+    const all=await this.listAll("mimeType='"+this.FOLDER+"' and trashed=false and 'me' in owners",{fields:'id,name,mimeType,modifiedTime,parents',onPage});
+    const known=new Set(all.map(f=>f.id)),out=new Map();
+    for(const f of all){const p=f.parents&&f.parents[0];
+      if(!p){if(f.id!==root.id)out.set(f.id,f)}
+      else if(p!==root.id&&!known.has(p)&&!out.has(p)){
+        try{const r=await this.json(this.API+'/files/'+encodeURIComponent(p)+'?fields=id,name,mimeType,modifiedTime,parents');if(!r.parents)out.set(r.id,r)}catch(e){}}}
+    return[...out.values()];
+  },
+  media(id){return this.req(this.API+'/files/'+encodeURIComponent(id)+'?alt=media')},
+  move(id,addParent,removeParents){
+    return this.json(this.API+'/files/'+encodeURIComponent(id)+'?'+this.qs({addParents:addParent,removeParents:removeParents||null,fields:'id,parents'}),
+      {method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});
+  },
+  rename(id,name){return this.json(this.API+'/files/'+encodeURIComponent(id)+'?fields='+encodeURIComponent(this.FIELDS),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})})},
+  createFolder(name,parent){return this.json(this.API+'/files?fields='+encodeURIComponent(this.FIELDS),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:this.FOLDER,parents:[parent]})})}
+};
+
+/* ================= WMA (ffmpeg.wasm hentes først ved første WMA) ================= */
+const Wma={
+  ff:null,loading:null,lock:Promise.resolve(),cache:new Map(),
+  loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error('Kunne ikke hente '+src));document.head.appendChild(s)})},
+  async load(){
+    if(this.ff)return this.ff;
+    if(!this.loading)this.loading=(async()=>{
+      const V='https://cdn.jsdelivr.net/npm/',core=V+'@ffmpeg/core@0.12.6/dist/umd/';
+      await this.loadScript(V+'@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');
+      await this.loadScript(V+'@ffmpeg/util@0.12.1/dist/umd/index.js');
+      const FF=window.FFmpegWASM&&window.FFmpegWASM.FFmpeg,U=window.FFmpegUtil;
+      if(!FF||!U)throw new Error('ffmpeg blev ikke indlæst');
+      const ff=new FF();
+      // blob-URL'er, så worker og kerne kan indlæses fra en almindelig https-side på tværs af oprindelser
+      await ff.load({
+        classWorkerURL:await U.toBlobURL(V+'@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript'),
+        coreURL:await U.toBlobURL(core+'ffmpeg-core.js','text/javascript'),
+        wasmURL:await U.toBlobURL(core+'ffmpeg-core.wasm','application/wasm')});
+      this.ff=ff;return ff;
+    })().catch(e=>{this.loading=null;throw e});
+    return this.loading;
+  },
+  convert(track,blob){
+    const key=track.id+'|'+(track.modifiedTime||'');
+    if(this.cache.has(key)){const v=this.cache.get(key);this.cache.delete(key);this.cache.set(key,v);return Promise.resolve(v)}
+    const run=async()=>{
+      if(this.cache.has(key))return this.cache.get(key);
+      const ff=await this.load();
+      await ff.writeFile('in.wma',new Uint8Array(await blob.arrayBuffer()));
+      let out=null;
+      for(const [name,args,type] of [['out.mp3',['-codec:a','libmp3lame','-q:a','2'],'audio/mpeg'],['out.wav',['-codec:a','pcm_s16le'],'audio/wav']]){
+        try{const code=await ff.exec(['-i','in.wma','-vn',...args,name]);if(code===0){const d=await ff.readFile(name);out=new Blob([d],{type})}}catch(e){}
+        try{await ff.deleteFile(name)}catch(e){}
+        if(out)break;
+      }
+      try{await ff.deleteFile('in.wma')}catch(e){}
+      if(!out)throw new Error('Konvertering af WMA mislykkedes');
+      this.cache.set(key,out);while(this.cache.size>5)this.cache.delete(this.cache.keys().next().value);
+      return out;
+    };
+    const p=this.lock.then(run,run);this.lock=p.catch(()=>{});return p;
+  }
+};
+
+/* ================= Lokale kilder: pc, usb-stik og eksterne diske (kun læsning, aldrig skrivning) ================= */
+const LOOSE='Løse filer';
+const isLocalId=id=>String(id||'').startsWith('local:');
+const extOf=n=>((String(n||'').match(/\.([A-Za-z0-9]{2,5})$/)||[])[1]||'').toLowerCase();
+const isoOf=ms=>{const d=new Date(ms);return isNaN(d)?'':d.toISOString()};
+const nf=n=>Number(n).toLocaleString('da-DK');
+/* IndexedDB: husker mappe-håndtag (FileSystemDirectoryHandle) mellem sessioner */
+const IDB={
+  db:null,
+  open(){
+    if(!this.db)this.db=new Promise((res,rej)=>{
+      try{const r=indexedDB.open('krogh-musik',1);r.onupgradeneeded=()=>r.result.createObjectStore('handles',{keyPath:'name'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}
+      catch(e){rej(e)}
+    }).catch(e=>{this.db=null;throw e});
+    return this.db;
+  },
+  async tx(mode,fn){
+    const db=await this.open();
+    return new Promise((res,rej)=>{const t=db.transaction('handles',mode),s=t.objectStore('handles');let out;const rq=fn(s);
+      if(rq)rq.onsuccess=()=>{out=rq.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+  },
+  all(){return this.tx('readonly',s=>s.getAll())},
+  put(v){return this.tx('readwrite',s=>s.put(v))},
+  del(k){return this.tx('readwrite',s=>s.delete(k))}
+};
+const Local={
+  roots:new Map(),   // navn -> {name,kind:'dir'|'input'|'files',handle,state:'ready'|'needs'|'scanning',recs,byRel,node,count}
+  nodes:new Map(),   // mappe-id -> mappe-knude
+  status(t){const el=$('#lcStatus');if(el)el.textContent=t||''},
+  uniq(name){let c=name,n=2;while(this.roots.has(c)||c===LOOSE)c=name+' ('+(n++)+')';return c},
+  mkRec(root,s){
+    return{id:'local:'+root.name+'/'+s.rel,name:s.rel.slice(s.rel.lastIndexOf('/')+1),rel:s.rel,size:s.size,modifiedTime:s.modifiedTime||undefined,
+      mimeType:MIMES[extOf(s.rel)]||'',local:true,getFile:s.getFile,statted:s.size!=null&&!!s.modifiedTime};
+  },
+  setRecs(root,specs){root.recs=specs.map(s=>this.mkRec(root,s));this.setTree(root)},
+  /* bygger mappestrukturen ud fra rodens flade liste af filer */
+  setTree(root){
+    for(const [id,n] of [...this.nodes])if(n.root===root)this.nodes.delete(id);
+    const dirs=new Map(),mk=rel=>{
+      let n=dirs.get(rel);if(n)return n;const i=rel.lastIndexOf('/');
+      n={id:'local:'+root.name+(rel?'/'+rel:''),name:rel?rel.slice(i+1):root.name,rel,mimeType:Drive.FOLDER,local:true,dirs:[],files:[],root};
+      dirs.set(rel,n);if(rel)mk(i<0?'':rel.slice(0,i)).dirs.push(n);return n};
+    mk('');
+    for(const r of root.recs){const i=r.rel.lastIndexOf('/');mk(i<0?'':r.rel.slice(0,i)).files.push(r)}
+    root.byRel=new Map(root.recs.map(r=>[r.rel,r]));root.node=dirs.get('');root.count=root.recs.length;
+    for(const n of dirs.values())this.nodes.set(n.id,n);
+  },
+  rootItems(){
+    const folders=[];let files=[];
+    for(const r of this.roots.values()){
+      if(r.kind==='files'){if(r.node)files=files.concat(r.node.files);continue}
+      folders.push(r.node&&r.state!=='needs'?r.node:{id:'local:'+r.name,name:r.name,mimeType:Drive.FOLDER,local:true,needs:true});
+    }
+    return{folders,files};
+  },
+  allFiles(){const out=[];for(const r of this.roots.values())for(const f of r.recs||[])out.push(f);return out},
+  /* størrelse og dato læses først, når de skal vises eller sorteres efter */
+  stat(f){
+    if(f.statted||!f.getFile)return Promise.resolve();
+    return f._st||(f._st=(async()=>{try{const file=await f.getFile();f.size=file.size;const iso=isoOf(file.lastModified);if(iso)f.modifiedTime=iso}catch(e){}f.statted=true})());
+  },
+  async fileOf(id){
+    const s=String(id).slice(6),i=s.indexOf('/'),rn=i<0?s:s.slice(0,i),rel=i<0?'':s.slice(i+1);
+    const root=this.roots.get(rn),rec=root&&root.byRel&&root.byRel.get(rel);
+    const bad=()=>Object.assign(new Error('Åbn mappen igen under Pc og diske'),{code:'LOCAL'});
+    if(!rec)throw bad();
+    try{return await rec.getFile()}
+    catch(e){if(root.kind==='dir'&&e&&e.name==='NotAllowedError'){root.state='needs';this.renderRoots()}throw bad()}
+  },
+  /* filen afspilles fra sin File (objekt-URL), WMA konverteres bagefter af den eksisterende konverter */
+  async blobFor(t){
+    const f=await this.fileOf(t.id),iso=isoOf(f.lastModified);if(iso)t.modifiedTime=iso;
+    const type=MIMES[extOf(f.name)];
+    return (!f.type||f.type==='application/octet-stream')&&type?f.slice(0,f.size,type):f;
+  },
+  /* ---- tilføj ---- */
+  spec(rel,file){return{rel,size:file.size,modifiedTime:isoOf(file.lastModified),getFile:()=>Promise.resolve(file)}},
+  putInput(name,specs){
+    let nm=name;const ex=this.roots.get(nm);if((ex&&ex.kind!=='input')||nm===LOOSE)nm=this.uniq(nm);
+    const root=this.roots.get(nm)||{name:nm,kind:'input'};root.state='ready';this.roots.set(nm,root);
+    this.setRecs(root,specs);return specs.length;
+  },
+  addLoose(files){
+    let root=this.roots.get(LOOSE);
+    if(!root){root={name:LOOSE,kind:'files',state:'ready',recs:[]};this.roots.set(LOOSE,root)}
+    const seen=new Map(root.recs.map(r=>[r.rel,r]));let n=0;
+    for(const f of files){
+      let rel=f.name;const ex=seen.get(rel);
+      if(ex){if(ex.size===f.size&&ex.modifiedTime===isoOf(f.lastModified))continue;
+        const dot=rel.lastIndexOf('.'),b=rel.slice(0,dot),e=rel.slice(dot);let k=2;while(seen.has(b+' ('+k+')'+e))k++;rel=b+' ('+k+')'+e}
+      const rec=this.mkRec(root,this.spec(rel,f));root.recs.push(rec);seen.set(rel,rec);n++;
+    }
+    this.setTree(root);return n;
+  },
+  /* fælles indgang for fil-vælgeren, mappe-vælgeren (reserve) og tests */
+  addFiles(arr){
+    const files=[...(arr||[])].filter(f=>f&&typeof f.name==='string'&&AUDIO_EXT.test(f.name));
+    if(!files.length){toast('Ingen lydfiler blandt de valgte filer.');return 0}
+    const dirs=new Map(),loose=[];
+    for(const f of files){
+      const wr=String(f.webkitRelativePath||''),i=wr.indexOf('/');
+      if(i>0){const rn=wr.slice(0,i);if(!dirs.has(rn))dirs.set(rn,[]);dirs.get(rn).push(this.spec(wr.slice(i+1),f))}
+      else loose.push(f);
+    }
+    let n=0;
+    for(const [rn,specs] of dirs)n+=this.putInput(rn,specs);
+    if(loose.length)n+=this.addLoose(loose);
+    this.afterAdd(n);return n;
+  },
+  afterAdd(n){
+    this.renderRoots();
+    this.status(n?nf(n)+(n===1?' lydfil':' lydfiler')+' tilføjet.':'Filerne var allerede tilføjet.');
+    if(Lib.src!=='local'){Lib.pathL.length=1;Lib.setSrc('local')}else Lib.localChanged(true);
+  },
+  async pickFolder(){
+    if(typeof window.showDirectoryPicker!=='function'){$('#localDir').click();return}
+    let hd;
+    try{hd=await window.showDirectoryPicker({id:'krogh-musik',mode:'read'})}
+    catch(e){if(e&&e.name==='AbortError')return;
+      toast('Kunne ikke åbne mappevælgeren: '+((e&&e.message)||e)+'\nPrøver en almindelig mappevælger.',5000);try{$('#localDir').click()}catch(_){}return}
+    await this.addHandle(hd);
+  },
+  async addHandle(hd){
+    let name=hd.name||'Mappe';const ex=this.roots.get(name);let same=false;
+    if(ex&&ex.kind==='dir'&&ex.handle&&typeof ex.handle.isSameEntry==='function'){try{same=await ex.handle.isSameEntry(hd)}catch(e){}}
+    if(!same)name=this.uniq(name);
+    const root=same?ex:{name,kind:'dir',handle:hd,state:'scanning',recs:[],count:0};
+    root.handle=hd;this.roots.set(name,root);
+    try{await IDB.put({name,handle:hd,added:Date.now()})}catch(e){}
+    await this.scanRoot(root,true);
+  },
+  async reopen(name){
+    const r=this.roots.get(name);if(!r||!r.handle)return;
+    let p='granted';
+    try{if(typeof r.handle.requestPermission==='function')p=await r.handle.requestPermission({mode:'read'})}catch(e){p='denied'}
+    if(p!=='granted'){toast('Adgang til «'+name+'» blev ikke givet.');return}
+    await this.scanRoot(r,false);
+  },
+  async walk(root,onCount){
+    const recs=[],stack=[{h:root.handle,rel:''}];let active=0,n=0,last=0,bad=0;
+    const work=async()=>{
+      for(;;){
+        const d=stack.pop();
+        if(!d){if(!active)return;await sleep(4);continue}
+        active++;
+        try{
+          for await(const eh of d.h.values()){
+            const nm=eh.name,rel=d.rel?d.rel+'/'+nm:nm;
+            if(eh.kind==='directory')stack.push({h:eh,rel});
+            else if(AUDIO_EXT.test(nm)){
+              recs.push({rel,getFile:()=>eh.getFile()});n++;
+              const now=Date.now();if(now-last>120){last=now;onCount(n);await sleep(0)}
+            }
+          }
+        }catch(e){if(!d.rel)throw e;bad++}
+        finally{active--}
+      }
+    };
+    await Promise.all([work(),work(),work(),work()]);
+    onCount(n);return{recs,bad};
+  },
+  async scanRoot(root,toRoot){
+    if(root.scanning)return;
+    root.scanning=true;root.state='scanning';this.renderRoots();
+    try{
+      const {recs,bad}=await this.walk(root,n=>{if(this.roots.get(root.name)===root)this.status('Søger i «'+root.name+'»… '+nf(n)+' lydfiler fundet')});
+      if(this.roots.get(root.name)!==root)return;
+      this.setRecs(root,recs);root.state='ready';
+      this.status('«'+root.name+'»: '+nf(recs.length)+' lydfiler'+(bad?' ('+bad+' undermapper kunne ikke læses)':''));
+    }catch(e){
+      root.state='needs';this.status('');
+      toast('Kunne ikke læse mappen «'+root.name+'»: '+((e&&e.message)||e)+'\nTryk på Åbn igen.',6000);
+    }finally{root.scanning=false}
+    this.renderRoots();Lib.localChanged(!!toRoot);
+  },
+  async removeRoot(name){
+    const r=this.roots.get(name);if(!r)return;
+    this.roots.delete(name);for(const [id,n] of [...this.nodes])if(n.root===r)this.nodes.delete(id);
+    if(r.handle){try{await IDB.del(name)}catch(e){}}
+    this.renderRoots();Lib.localChanged(false);
+  },
+  /* Opdater-knappen: genlæs den mappe, man står i (eller alle åbne mapper) */
+  async refresh(){
+    const p=Lib.path[1],r=p&&this.roots.get(p.id.slice(6));
+    if(r&&r.kind==='dir'){await this.reopen(r.name);return}
+    if(!r)for(const x of [...this.roots.values()])if(x.kind==='dir'&&x.state==='ready')await this.reopen(x.name);
+    Lib.localChanged(false);
+  },
+  renderRoots(){
+    const box=$('#lcRoots');if(!box)return;
+    box.replaceChildren(...[...this.roots.values()].map(r=>{
+      const needs=r.state==='needs';
+      return h('div',{class:'lcroot'+(needs?' needs':'')},
+        h('span',{class:'lcn',title:r.name,text:(r.kind==='files'?'♪ ':'📁 ')+r.name}),
+        h('span',{class:'hint',text:r.state==='scanning'?'Søger…':needs?'Skal åbnes igen':nf(r.count||0)+' lydfiler'}),
+        needs?h('button',{class:'btn mini primary',type:'button',text:'Åbn igen',onclick:()=>this.reopen(r.name)}):null,
+        h('button',{class:'btn mini',type:'button',title:'Fjerner kun fra listen. Filerne røres ikke.',text:'Fjern',onclick:()=>this.removeRoot(r.name)}));
+    }));
+  },
+  /* ---- træk og slip ---- */
+  drop(dt){
+    /* DataTransferItem skal læses synkront, før der awaites */
+    const its=[...(dt.items||[])].filter(i=>i.kind==='file').map(i=>({
+      hp:typeof i.getAsFileSystemHandle==='function'?i.getAsFileSystemHandle():null,
+      ent:typeof i.webkitGetAsEntry==='function'?i.webkitGetAsEntry():null,
+      f:i.getAsFile()}));
+    const plain=[...(dt.files||[])];
+    return this.handleDrop(its,plain);
+  },
+  async handleDrop(its,plain){
+    if(Lib.src!=='local')Lib.setSrc('local');
+    const loose=[];
+    if(!its.length)loose.push(...plain);
+    for(const it of its){
+      let done=false;
+      if(it.hp){try{const hd=await it.hp;if(hd){if(hd.kind==='directory'){await this.addHandle(hd);done=true}else{loose.push(await hd.getFile());done=true}}}catch(e){}}
+      if(!done&&it.ent&&it.ent.isDirectory){try{await this.addEntryDir(it.ent);done=true}catch(e){toast('Kunne ikke læse mappen «'+it.ent.name+'».',5000)}}
+      if(!done&&it.f)loose.push(it.f);
+    }
+    if(loose.length)this.addFiles(loose);
+  },
+  async addEntryDir(ent){
+    const specs=[],readAll=r=>new Promise((res,rej)=>{const all=[];const step=()=>r.readEntries(b=>{if(!b.length)res(all);else{all.push(...b);step()}},rej);step()});
+    const walk=async(d,rel)=>{
+      for(const e of await readAll(d.createReader())){
+        const p=rel?rel+'/'+e.name:e.name;
+        if(e.isDirectory)await walk(e,p);
+        else if(AUDIO_EXT.test(e.name)){specs.push({rel:p,getFile:()=>new Promise((res,rej)=>e.file(res,rej))});
+          if(specs.length%200===0){this.status('Søger i «'+ent.name+'»… '+nf(specs.length)+' lydfiler fundet');await sleep(0)}}
+      }
+    };
+    await walk(ent,'');
+    this.afterAdd(this.putInput(ent.name,specs));
+  },
+  async init(){
+    $('#lcDir').addEventListener('click',()=>this.pickFolder());
+    $('#lcFiles').addEventListener('click',()=>$('#localFiles').click());
+    for(const id of ['#localFiles','#localDir'])$(id).addEventListener('change',e=>{const a=[...e.target.files];e.target.value='';if(a.length)this.addFiles(a)});
+    const zone=e=>e.target&&e.target.closest?e.target.closest('#tabSrc,#tabLib'):null,isF=e=>!!e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'),
+      mark=on=>$$('#tabSrc,#tabLib').forEach(x=>x.classList.toggle('dropping',on));
+    document.addEventListener('dragover',e=>{if(!isF(e))return;e.preventDefault();const z=!!zone(e);try{e.dataTransfer.dropEffect=z?'copy':'none'}catch(_){}mark(z)});
+    document.addEventListener('dragleave',e=>{if(!e.relatedTarget)mark(false)});
+    document.addEventListener('drop',e=>{if(!isF(e))return;e.preventDefault();mark(false);if(zone(e))this.drop(e.dataTransfer)});
+    if(typeof window.showDirectoryPicker!=='function')this.status('Denne browser kan ikke huske mapper. Tilføj mappe bruger en almindelig mappevælger, og mapperne skal tilføjes igen efter genindlæsning.');
+    this.renderRoots();Lib.localChanged(false);
+    /* husk mapper fra tidligere: vises med Åbn igen, adgang kræver et klik */
+    try{
+      for(const v of (await IDB.all())||[]){
+        if(!v||!v.handle||!v.name||this.roots.has(v.name))continue;
+        this.roots.set(v.name,{name:v.name,kind:'dir',handle:v.handle,state:'needs',recs:[],count:0});
+      }
+    }catch(e){}
+    this.renderRoots();Lib.localChanged(false);
+  }
+};
+Local.addFiles=Local.addFiles.bind(Local);
+
+/* ================= Modal-hjælpere ================= */
+function modal(title,build,actions){
+  return new Promise(res=>{
+    const ov=h('div',{class:'ovl'}),box=h('div',{class:'mdl glass',role:'dialog'});
+    let kd;const close=v=>{document.removeEventListener('keydown',kd,true);ov.remove();res(v)};
+    kd=e=>{if(e.key==='Escape'){e.stopPropagation();close(null)}};
+    document.addEventListener('keydown',kd,true);
+    const body=h('div',{class:'mb'}),n=build(close);if(n)body.append(n);
+    const ft=h('div',{class:'mf'});
+    for(const a of actions){const b=h('button',{class:'btn'+(a.primary?' primary':''),text:a.t});b.addEventListener('click',()=>{const v=a.run();if(v!==undefined)close(v)});ft.append(b)}
+    box.append(h('h3',{text:title}),body,ft);ov.append(box);
+    ov.addEventListener('mousedown',e=>{if(e.target===ov)close(null)});
+    document.body.append(ov);
+    const f=$('input[type=text]',box)||$('button.primary',box);if(f){f.focus();if(f.select)f.select()}
+  });
+}
+function promptText(title,label,val=''){
+  let inp;
+  return modal(title,close=>{inp=h('input',{type:'text',value:val,maxlength:200,style:'width:100%'});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value.trim();if(v)close(v)}});
+    return h('div',null,h('div',{class:'hint',text:label,style:'margin-bottom:8px'}),inp)},
+    [{t:'Annuller',run:()=>null},{t:'OK',primary:true,run:()=>inp.value.trim()||undefined}]);
+}
+const confirmBox=(title,msg,ok)=>modal(title,()=>h('p',{class:'hint',text:msg}),[{t:'Annuller',run:()=>false},{t:ok,primary:true,run:()=>true}]).then(v=>!!v);
+async function pickFolder(title,exclude=[]){
+  const path=[{id:'root',name:'Mit Drev'}];
+  return modal(title,()=>{
+    const crumbs=h('div',{class:'crumbs',style:'margin-bottom:8px'}),list=h('div',{class:'pick'});let tok=0;
+    const load=async()=>{
+      const my=++tok,cur=path[path.length-1];
+      crumbs.replaceChildren(...path.flatMap((p,i)=>[i?h('span',{class:'sepc',text:'›'}):null,h('button',{type:'button',text:p.name,onclick:()=>{path.length=i+1;load()}})]).filter(Boolean));
+      list.replaceChildren(h('div',{class:'hint',text:'Henter…'}));
+      try{const fs=(await Drive.folders(cur.id)).filter(f=>!exclude.includes(f.id));if(my!==tok)return;
+        list.replaceChildren(...(fs.length?fs.map(f=>h('button',{type:'button',title:f.name,text:'📁 '+f.name,onclick:()=>{path.push({id:f.id,name:f.name});load()}})):[h('div',{class:'hint',text:'Ingen undermapper her.'})]))}
+      catch(e){if(my===tok)list.replaceChildren(h('div',{class:'hint',text:'Kunne ikke hente mapper: '+(e.message||e)}))}
+    };
+    load();return h('div',null,crumbs,list);
+  },[{t:'Annuller',run:()=>null},{t:'Vælg denne mappe',primary:true,run:()=>{const c=path[path.length-1];return{id:c.id,name:c.name}}}]);
+}
+async function pickList(){
+  await Lists.ready;
+  const v=await modal('Føj til liste',close=>{
+    const w=h('div',{class:'pick'});
+    for(const l of Lists.data.lists)w.append(h('button',{type:'button',text:l.name+' ('+l.tracks.length+')',onclick:()=>close(l.id)}));
+    w.append(h('button',{type:'button',text:'+ Ny liste…',onclick:()=>close('__new')}));return w},[{t:'Annuller',run:()=>null}]);
+  if(v==='__new'){const n=await promptText('Ny liste','Navn på listen');if(!n)return null;return Lists.create(n).id}
+  return v;
+}
+
+/* ================= Player ================= */
+const IC={
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+  prev:'<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg>',
+  next:'<svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+  shuf:'<svg viewBox="0 0 24 24"><path d="M10.6 9.2 7.4 6H4v2h2.6l3 3zM14 6l2.3 2.3L4 20.6 5.4 22 17.7 9.7 20 12V6zm.2 8.8-1.4 1.4 2 2L14 20h6v-6l-2.3 2.3z"/></svg>',
+  rep:'<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>',
+  rep1:'<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2zm-4-2V9h-1l-2 1v1h1.5v4z"/></svg>'
+};
+const Player={
+  audio:null,queue:[],order:[],cur:-1,track:null,tok:0,url:null,pre:null,fails:0,failTok:-1,status:'',seeking:false,
+  init(){
+    const a=this.audio=new Audio();a.preload='auto';
+    a.addEventListener('play',()=>this.render());a.addEventListener('pause',()=>this.render());
+    a.addEventListener('ended',()=>this.next(true));
+    a.addEventListener('timeupdate',()=>this.time());a.addEventListener('durationchange',()=>this.time());a.addEventListener('loadedmetadata',()=>this.time());
+    a.addEventListener('error',()=>{if(this.url&&this.track)this.fail(this.track,new Error('Filen kan ikke afkodes'))});
+    $('#pShuf').innerHTML=IC.shuf;$('#pPrev').innerHTML=IC.prev;$('#pNext').innerHTML=IC.next;$('#pRep').innerHTML=IC.rep;
+    $('#pPlay').addEventListener('click',()=>this.toggle());$('#pPrev').addEventListener('click',()=>this.prev());$('#pNext').addEventListener('click',()=>this.next(false));
+    $('#pShuf').addEventListener('click',()=>{this.shuffle=!this.shuffle;P.shuffle=this.shuffle;saveP();this.rebuildOrder();this.render()});
+    $('#pRep').addEventListener('click',()=>{this.repeat=this.repeat==='off'?'all':this.repeat==='all'?'one':'off';P.repeat=this.repeat;saveP();this.render()});
+    $('#qBtn').addEventListener('click',()=>{const q=$('#queuePanel');q.hidden=!q.hidden;this.renderQueue()});
+    const sk=$('#seek');
+    sk.addEventListener('input',()=>{this.seeking=true;const d=this.dur();$('#tCur').textContent=fmtTime(sk.value/1000*d);ui.fill(sk)});
+    sk.addEventListener('change',()=>{const d=this.dur();if(d)a.currentTime=sk.value/1000*d;this.seeking=false});
+    this.shuffle=!!P.shuffle;this.repeat=['off','all','one'].includes(P.repeat)?P.repeat:'off';
+    this.render();this.time();
+  },
+  dur(){const d=this.audio.duration;return isFinite(d)?d:0},
+  time(){
+    const a=this.audio,d=this.dur();$('#tDur').textContent=fmtTime(d);
+    if(!this.seeking){$('#tCur').textContent=fmtTime(a.currentTime);const sk=$('#seek');sk.value=d?Math.round(a.currentTime/d*1000):0;ui.fill(sk)}
+  },
+  rebuildOrder(){
+    const n=this.queue.length;let idx=[...Array(n).keys()];
+    if(this.shuffle){const rest=idx.filter(i=>i!==this.cur);for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+      idx=this.cur>=0&&this.cur<n?[this.cur,...rest]:rest}
+    this.order=idx;
+  },
+  setQueue(tracks,start=0){
+    if(!tracks.length)return;
+    this.queue=tracks.slice();this.cur=-1;this.rebuildOrder();this.playAt(clamp(start,0,tracks.length-1));
+  },
+  add(tracks){
+    if(!tracks.length)return;
+    this.queue.push(...tracks);this.rebuildOrder();this.render();this.renderQueue();toast(tracks.length+(tracks.length===1?' sang':' sange')+' føjet til køen.');
+  },
+  removeAt(i){
+    if(i<0||i>=this.queue.length)return;
+    if(i===this.cur){this.queue.splice(i,1);this.cur=-1;this.rebuildOrder();
+      if(this.queue.length)this.playAt(Math.min(i,this.queue.length-1));else this.stopAll()}
+    else{this.queue.splice(i,1);if(i<this.cur)this.cur--;this.rebuildOrder();this.render();this.renderQueue()}
+  },
+  clear(){this.queue=[];this.order=[];this.stopAll()},
+  stopAll(){this.tok++;this.audio.pause();this.track=null;this.cur=-1;this.status='';this.pre=null;
+    if(this.url){this.audio.removeAttribute('src');this.audio.load();URL.revokeObjectURL(this.url);this.url=null}
+    this.render();this.renderQueue();this.time()},
+  async toggle(){
+    const a=this.audio;
+    if(!this.track){if(this.queue.length)this.playAt(this.order[0]);return}
+    if(!this.url)return;
+    if(a.paused){try{await Engine.ensure().resume();await a.play()}catch(e){}}else a.pause();
+  },
+  nextIndex(){
+    const n=this.queue.length;if(!n||this.repeat==='one')return -1;
+    const p=this.order.indexOf(this.cur)+1;if(p<n)return this.order[p];return this.repeat==='all'?this.order[0]:-1;
+  },
+  next(auto){
+    const n=this.queue.length;if(!n)return;
+    if(auto&&this.repeat==='one'&&this.cur>=0){this.audio.currentTime=0;this.audio.play().catch(()=>{});return}
+    let p=this.order.indexOf(this.cur)+1;
+    if(p>=n){
+      if(this.repeat==='all'){if(this.shuffle){const c=this.cur;this.cur=-1;this.rebuildOrder();this.cur=c}p=0}
+      else{this.render();return}}
+    this.playAt(this.order[p]);
+  },
+  prev(){
+    const a=this.audio,p=this.order.indexOf(this.cur);
+    if(!this.queue.length)return;
+    if(a.currentTime>3||p<=0){if(p<=0&&a.currentTime<=3&&this.repeat==='all'&&this.queue.length>1)this.playAt(this.order[this.queue.length-1]);else a.currentTime=0;return}
+    this.playAt(this.order[p-1]);
+  },
+  seekBy(sec){const a=this.audio,d=this.dur();if(!this.url||!d)return;a.currentTime=clamp(a.currentTime+sec,0,d)},
+  async download(t){
+    if(isLocalId(t.id))return Local.blobFor(t);
+    if(!Drive.on&&!Drive.token)throw Object.assign(new Error('Forbind til Google Drev for at afspille denne sang'),{code:'NODRIVE'});
+    const r=await Drive.media(t.id),b=await r.blob(),ext=((t.name||'').match(/\.([A-Za-z0-9]{2,5})$/)||[])[1],type=MIMES[(ext||'').toLowerCase()];
+    return (!b.type||b.type==='application/octet-stream')&&type?b.slice(0,b.size,type):b;
+  },
+  prefetch(){
+    const n=this.nextIndex();if(n<0)return;const t=this.queue[n];if(!t||isWma(t))return;
+    if(this.pre&&this.pre.id===t.id)return;
+    const p=this.download(t);p.catch(()=>{});this.pre={id:t.id,p};
+  },
+  async fetchBlob(t,tok){
+    let blob=null;
+    if(this.pre&&this.pre.id===t.id){const pre=this.pre;this.pre=null;try{blob=await pre.p}catch(e){blob=null}}
+    else this.pre=null;
+    if(tok!==this.tok)return null;
+    if(!blob){blob=await this.download(t);if(tok!==this.tok)return null}
+    if(isWma(t)){this.status='Konverterer WMA…';this.render();blob=await Wma.convert(t,blob);if(tok!==this.tok)return null}
+    return blob;
+  },
+  async playAt(i){
+    if(i<0||i>=this.queue.length)return;
+    const tok=++this.tok,t=this.queue[i];
+    this.cur=i;this.track=t;this.status='Henter…';this.audio.pause();this.render();this.renderQueue();
+    let chain;
+    try{chain=Engine.ensure()}catch(e){this.status='';this.render();toast('Lydmotoren kunne ikke startes: '+(e.message||e),6000);return}
+    try{
+      const blob=await this.fetchBlob(t,tok);if(tok!==this.tok||!blob)return;
+      const old=this.url,url=URL.createObjectURL(blob);this.url=url;this.audio.src=url;if(old)URL.revokeObjectURL(old);
+      await chain.resume();if(tok!==this.tok)return;
+      await this.audio.play();if(tok!==this.tok)return;
+      this.fails=0;this.status='';this.render();this.prefetch();
+    }catch(e){
+      if(tok!==this.tok)return;
+      this.fail(t,e);
+    }
+  },
+  fail(t,e){
+    if(this.failTok===this.tok)return;this.failTok=this.tok;
+    this.status='';
+    if(e&&e.code==='AUTH'){this.render();toast('Forbindelsen til Drev er udløbet. Vælg Google Drev i biblioteket og tryk på Forbind til Drev for at logge ind igen.',7000);return}
+    this.fails++;
+    if(e&&e.code==='LOCAL'){
+      const more=this.fails<Math.min(this.queue.length,10)?'\nSpringer videre.':'';
+      toast('Åbn mappen igen under Pc og diske.\n«'+(t&&t.name||'')+'» er ikke tilgængelig.'+more,5000);
+      if(this.fails>=Math.min(this.queue.length,10)){this.fails=0;this.render();return}
+      this.next(false);return;
+    }
+    toast('Kunne ikke afspille «'+(t&&t.name||'')+'»: '+((e&&e.message)||e)+(this.fails<Math.min(this.queue.length,10)?'\nSpringer videre.':''),5000);
+    if(this.fails>=Math.min(this.queue.length,10)){this.fails=0;this.render();return}
+    this.next(false);
+  },
+  render(){
+    const t=this.track,a=this.audio,playing=!!a&&!a.paused&&!a.ended;
+    $('#pTitle').textContent=t?baseName(t.name):'Ingen sang valgt';$('#pTitle').title=t?t.name:'';
+    $('#pSub').textContent=this.status||(t&&this.cur>=0?'Nummer '+(this.cur+1)+' af '+this.queue.length:'');
+    $('#pPlay').innerHTML=playing?IC.pause:IC.play;
+    $('#pShuf').classList.toggle('on',this.shuffle);
+    $('#pRep').classList.toggle('on',this.repeat!=='off');$('#pRep').innerHTML=this.repeat==='one'?IC.rep1:IC.rep;
+    $('#pRep').title='Gentag: '+(this.repeat==='off'?'fra':this.repeat==='all'?'alle':'denne sang');
+    $('#qBtn').textContent='Kø ('+this.queue.length+')';
+    document.body.classList.toggle('live',playing);
+  },
+  renderQueue(){
+    const box=$('#queuePanel');if(box.hidden)return;
+    const n=this.queue.length,start=Math.max(0,this.cur-20),end=Math.min(n,start+400);
+    const head=h('div',{class:'qh'},h('span',{class:'lbl',text:'Kø'}),h('span',{class:'hint',text:n?n+(n===1?' sang':' sange'):''}),h('span',{class:'sp'}),h('button',{class:'btn mini',type:'button',text:'Ryd kø',onclick:()=>this.clear()}));
+    const rows=[];
+    if(!n)rows.push(h('div',{class:'hint',text:'Køen er tom. Vælg sange i biblioteket og tryk på Føj til kø.',style:'padding:6px'}));
+    for(let i=start;i<end;i++){const t=this.queue[i];
+      rows.push(h('div',{class:'qrow'+(i===this.cur?' cur':'')},h('span',{class:'qn',text:i+1}),h('button',{class:'qt',type:'button',title:t.name,text:baseName(t.name),onclick:()=>this.playAt(i)}),h('button',{class:'qx',type:'button',title:'Fjern fra køen',text:'✕',onclick:()=>this.removeAt(i)})))}
+    if(end<n)rows.push(h('div',{class:'hint',text:'… og '+(n-end)+' flere',style:'padding:6px'}));
+    box.replaceChildren(head,...rows);
+  }
+};
+
+/* ================= Spillelister (gemmes på Drev) ================= */
+const Lists={
+  FILE:'krogh-studio-lister.json',DIR:'Krogh Studio',
+  data:{version:1,lists:[]},fileId:null,folderId:null,loaded:false,driveLoaded:false,loadFailed:false,sel:null,shown:300,
+  ready:Promise.resolve(),saving:false,again:false,saveT:null,
+  norm(d){
+    const lists=((d&&d.lists)||[]).filter(l=>l&&typeof l==='object').map(l=>({id:String(l.id||('l'+Math.random().toString(36).slice(2,9))),name:String(l.name||'Liste'),
+      tracks:(Array.isArray(l.tracks)?l.tracks:[]).filter(t=>t&&t.id).map(t=>({id:String(t.id),name:String(t.name||''),size:t.size,mimeType:t.mimeType,modifiedTime:t.modifiedTime}))}));
+    return{version:1,lists};
+  },
+  load(){this.ready=this._load();return this.ready},
+  async _load(){
+    this.loadFailed=false;this.driveLoaded=false;this.fileId=null;this.folderId=null;
+    this.status('Henter lister…');
+    try{
+      const fl=await Drive.listAll("name='"+Drive.esc(this.DIR)+"' and mimeType='"+Drive.FOLDER+"' and trashed=false and 'root' in parents",{fields:'id,name'});
+      const folderId=fl.length?fl[0].id:(await Drive.createFolder(this.DIR,'root')).id;
+      const fs=await Drive.listAll("name='"+Drive.esc(this.FILE)+"' and '"+Drive.esc(folderId)+"' in parents and trashed=false",{fields:'id,name,modifiedTime'});
+      let data=null,fileId=null,changed=false;
+      if(fs.length){fileId=fs[0].id;const r=await Drive.media(fileId),d=JSON.parse(await r.text());
+        if(!d||!Array.isArray(d.lists))throw new Error('Ugyldigt format i '+this.FILE);const mg=this.merge(this.norm(d),this.data);data=mg.data;changed=mg.changed}
+      else{data=this.norm(this.data);changed=data.lists.length>0}
+      this.folderId=folderId;this.fileId=fileId;this.data=data;lsSet(LS_LISTS,data);this.driveLoaded=true;
+      if(changed)this.touch();
+    }catch(e){
+      /* hentning mislykkedes: brug lokal kopi, og skriv ALDRIG til Drev-filen */
+      this.loadFailed=true;
+      toast('Spillelisterne kunne ikke hentes fra Drev ('+(e.message||e)+'). Ændringer gemmes kun lokalt.',7000);
+    }
+    this.loaded=true;if(!this.sel||!this.data.lists.find(l=>l.id===this.sel))this.sel=this.data.lists[0]?this.data.lists[0].id:null;
+    this.status('');this.render();ui.updateBanners();
+  },
+  status(t){const el=$('#listStatus');if(el)el.textContent=t||''},
+  get(id){return this.data.lists.find(l=>l.id===id)},
+  /* fletter lister fra Drev med lokale lister efter liste-id, så intet oprettet offline går tabt */
+  merge(remote,local){
+    const out=remote.lists.map(l=>({...l,tracks:l.tracks.slice()})),byId=new Map(out.map(l=>[l.id,l]));let changed=false;
+    for(const l of local.lists){
+      const r=byId.get(l.id);
+      if(!r){const c={...l,tracks:l.tracks.slice()};out.push(c);byId.set(c.id,c);changed=true;continue}
+      const have=new Set(r.tracks.map(t=>t.id));
+      for(const t of l.tracks)if(!have.has(t.id)){r.tracks.push(t);have.add(t.id);changed=true}
+    }
+    return{data:{version:1,lists:out},changed};
+  },
+  /* Drev er afbrudt: lister gemmes kun lokalt, indtil der forbindes igen */
+  detach(){clearTimeout(this.saveT);this.folderId=null;this.fileId=null;this.driveLoaded=false;this.loadFailed=false;this.status('');ui.updateBanners()},
+  touch(){lsSet(LS_LISTS,this.data);if(this.loadFailed||!this.folderId)return;clearTimeout(this.saveT);this.saveT=setTimeout(()=>this.flush(),700)},
+  async flush(){
+    if(this.loadFailed||!this.folderId)return;
+    if(this.saving){this.again=true;return}
+    this.saving=true;
+    try{
+      const body=JSON.stringify(this.data);
+      if(this.fileId)await Drive.req(Drive.UP+'/files/'+encodeURIComponent(this.fileId)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+      else{
+        const bd='kroghmusik'+Date.now(),meta=JSON.stringify({name:this.FILE,parents:[this.folderId],mimeType:'application/json'});
+        const mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+        const r=await Drive.json(Drive.UP+'/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});
+        if(r&&r.id)this.fileId=r.id;
+      }
+      this.status('Gemt på Drev');
+    }catch(e){toast('Kunne ikke gemme listerne på Drev (de er gemt lokalt): '+(e.message||e),6000)}
+    finally{this.saving=false;if(this.again){this.again=false;this.flush()}}
+  },
+  create(name){const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,tracks:[]};this.data.lists.push(l);this.sel=l.id;this.touch();this.render();return l},
+  rename(id,name){const l=this.get(id);if(!l)return;l.name=name;this.touch();this.render()},
+  remove(id){const i=this.data.lists.findIndex(l=>l.id===id);if(i<0)return;this.data.lists.splice(i,1);if(this.sel===id)this.sel=this.data.lists[0]?this.data.lists[0].id:null;this.touch();this.render()},
+  addTracks(id,tracks){
+    const l=this.get(id);if(!l)return 0;const have=new Set(l.tracks.map(t=>t.id));let n=0;
+    for(const t of tracks)if(!have.has(t.id)){l.tracks.push(trackOf(t));have.add(t.id);n++}
+    if(n)this.touch();this.render();return n;
+  },
+  removeTrack(id,i){const l=this.get(id);if(!l)return;l.tracks.splice(i,1);this.touch();this.render()},
+  moveTrack(id,i,d){const l=this.get(id);if(!l)return;const j=i+d;if(j<0||j>=l.tracks.length)return;[l.tracks[i],l.tracks[j]]=[l.tracks[j],l.tracks[i]];this.touch();this.render()},
+  play(id,start=0){const l=this.get(id);if(!l||!l.tracks.length){toast('Listen er tom.');return}Player.setQueue(l.tracks.map(trackOf),start)},
+  queueAll(id){const l=this.get(id);if(!l||!l.tracks.length){toast('Listen er tom.');return}Player.add(l.tracks.map(trackOf))},
+  init(){
+    const c0=safeJson(LS_LISTS,null);if(c0&&Array.isArray(c0.lists))this.data=this.norm(c0);this.loaded=true;if(!this.sel&&this.data.lists[0])this.sel=this.data.lists[0].id;
+    $('#lNew').addEventListener('click',async()=>{const n=await promptText('Ny liste','Navn på listen');if(n)this.create(n)});
+  },
+  render(){
+    const nav=$('#listNav'),view=$('#listView');if(!nav)return;
+    nav.replaceChildren(...this.data.lists.map(l=>h('button',{type:'button',class:l.id===this.sel?'on':'',onclick:()=>{this.sel=l.id;this.shown=300;this.render()}},h('span',{class:'lnm',text:l.name}),h('span',{text:l.tracks.length}))));
+    if(!this.data.lists.length)nav.replaceChildren(h('div',{class:'hint',text:'Ingen lister endnu. Tryk på Ny liste.'}));
+    const l=this.get(this.sel);
+    if(!l){view.replaceChildren(h('div',{class:'hint',text:'Vælg en liste til venstre, eller opret en ny.'}));return}
+    const head=h('div',{class:'lh'},h('h3',{text:l.name}),
+      h('button',{class:'btn primary mini',type:'button',text:'Afspil',onclick:()=>this.play(l.id)}),
+      h('button',{class:'btn mini',type:'button',text:'Føj til kø',onclick:()=>this.queueAll(l.id)}),
+      h('button',{class:'btn mini',type:'button',text:'Omdøb',onclick:async()=>{const n=await promptText('Omdøb liste','Nyt navn',l.name);if(n)this.rename(l.id,n)}}),
+      h('button',{class:'btn mini',type:'button',text:'Fjern liste',onclick:async()=>{if(await confirmBox('Fjern liste','Listen «'+l.name+'» fjernes. Sangene røres ikke.','Fjern liste'))this.remove(l.id)}}));
+    const rows=l.tracks.slice(0,this.shown).map((t,i)=>h('div',{class:'lrow'},h('span',{class:'ln',text:i+1}),
+      h('button',{class:'lt',type:'button',title:t.name,text:baseName(t.name),onclick:()=>this.play(l.id,i)}),h('span',{class:'ls',text:fmtSize(t.size)}),
+      h('span',{class:'la'},h('button',{type:'button',title:'Op',text:'▲',onclick:()=>this.moveTrack(l.id,i,-1)}),h('button',{type:'button',title:'Ned',text:'▼',onclick:()=>this.moveTrack(l.id,i,1)}),h('button',{type:'button',title:'Fjern fra listen',text:'✕',onclick:()=>this.removeTrack(l.id,i)}))));
+    const more=l.tracks.length>this.shown?[h('button',{class:'btn mini',type:'button',style:'margin:10px',text:'Vis flere ('+(l.tracks.length-this.shown)+')',onclick:()=>{this.shown+=300;this.render()}})]:[];
+    view.replaceChildren(head,...(rows.length?rows:[h('div',{class:'empty',text:'Listen er tom. Vælg sange i biblioteket og tryk på Føj til liste.'})]),...more);
+  }
+};
+
+/* ================= Bibliotek ================= */
+const Lib={
+  src:'local',pathD:[{id:'root',name:'Mit Drev'}],pathL:[{id:'local:',name:'Pc og diske'}],path:null,folders:[],files:[],view:[],sort:{k:P.sortK,d:P.sortD},sel:new Set(),anchor:-1,mode:'folder',term:'',shown:0,CH:200,tok:0,loaded:false,busy:false,
+  coll:new Intl.Collator('da',{numeric:true,sensitivity:'base'}),
+  cur(){return this.path[this.path.length-1]},
+  status(t){const el=$('#libStatus');if(el)el.textContent=t||''},
+  cmp(k,d){
+    const c=this.coll;
+    if(k==='size')return(a,b)=>d*((+a.size||0)-(+b.size||0))||c.compare(a.name,b.name);
+    if(k==='modifiedTime')return(a,b)=>{const x=a.modifiedTime||'',y=b.modifiedTime||'';return d*(x<y?-1:x>y?1:0)||c.compare(a.name,b.name)};
+    return(a,b)=>d*c.compare(a.name,b.name);
+  },
+  init(){
+    const rows=$('#rows');
+    rows.addEventListener('click',e=>this.onClick(e));
+    rows.addEventListener('dblclick',e=>{const r=e.target.closest('.row');if(!r)return;const f=this.view[+r.dataset.i];if(!f)return;
+      if(f.mimeType===Drive.FOLDER)this.enter(f);else this.playFrom(f)});
+    rows.addEventListener('scroll',()=>{if(rows.scrollTop+rows.clientHeight>rows.scrollHeight-400)this.renderMore()});
+    rows.addEventListener('keydown',e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();this.selectAll(true)}
+      else if(e.key==='Enter'){this.act('play')}});
+    $$('.thead button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(this.sort.k===k)this.sort.d*=-1;else{this.sort.k=k;this.sort.d=1}P.sortK=this.sort.k;P.sortD=this.sort.d;saveP();this.resort()}));
+    $('#selAll').addEventListener('change',e=>this.selectAll(e.target.checked));
+    $('#searchForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#q').value.trim();if(t)this.search(t);else this.clearSearch()});
+    $('#qClear').addEventListener('click',()=>{$('#q').value='';if(this.mode==='search')this.clearSearch()});
+    $('#bPlay').addEventListener('click',()=>this.act('play'));
+    $('#bQueue').addEventListener('click',()=>this.act('queue'));
+    $('#bToList').addEventListener('click',()=>this.act('list'));
+    $('#bMove').addEventListener('click',()=>this.act('move'));
+    $('#bNew').addEventListener('click',()=>this.act('new'));
+    $('#bRename').addEventListener('click',()=>this.act('rename'));
+    $('#bDl').addEventListener('click',()=>this.act('dl'));
+    $('#bArtist').addEventListener('click',()=>this.act('artist'));
+    $('#bUndo').addEventListener('click',()=>this.undoLast());
+    $('#bRefresh').addEventListener('click',()=>{if(this.mode==='search')this.search(this.term);else if(this.src==='local')Local.refresh();else this.load()});
+    this.path=this.pathL;
+    $$('#srcSeg button').forEach(b=>b.addEventListener('click',()=>this.setSrc(b.dataset.s)));
+    this.updateSrcUI();this.updateSortUI();this.updateBar();this.renderCrumbs();
+  },
+  /* ---- navigation ---- */
+  openRoot(){const p=[{id:'root',name:'Mit Drev'}];this.pathD=p;if(this.src==='drive')this.path=p;this.mode='folder';return this.load()},
+  enter(f){this.path.push({id:f.id,name:f.name});this.mode='folder';$('#q').value='';return this.load()},
+  goTo(i){this.path.length=i+1;this.mode='folder';return this.load()},
+  async load(){
+    if(this.src==='local')return this.loadLocal();
+    const tok=++this.tok;this.mode='folder';this.term='';this.sel.clear();this.anchor=-1;this.renderCrumbs();this.status('Henter…');this.busy=true;this.updateBar();
+    try{
+      const id=this.cur().id,prog=n=>{if(tok===this.tok)this.status(n+' fundet…')};
+      const all=id==='computers'?await Drive.computers(prog):await Drive.children(id,prog);
+      if(id==='root')all.unshift({id:'computers',name:'Computere',mimeType:Drive.FOLDER});
+      if(tok!==this.tok)return;
+      this.folders=all.filter(f=>f.mimeType===Drive.FOLDER);this.files=all.filter(isAudio);this.loaded=true;
+    }catch(e){if(tok!==this.tok)return;this.folders=[];this.files=[];this.status('');toast('Kunne ikke hente mappen: '+(e.message||e),6000)}
+    this.busy=false;this.applyView();
+  },
+  async search(term){
+    if(this.src==='local')return this.searchLocal(term);
+    const tok=++this.tok;this.mode='search';this.term=term;this.sel.clear();this.anchor=-1;this.renderCrumbs();this.status('Søger…');this.busy=true;this.updateBar();
+    try{const res=await Drive.search(term,n=>{if(tok===this.tok)this.status(n+' fundet…')});if(tok!==this.tok)return;this.folders=[];this.files=res}
+    catch(e){if(tok!==this.tok)return;this.folders=[];this.files=[];toast('Søgningen mislykkedes: '+(e.message||e),6000)}
+    this.busy=false;this.applyView();
+  },
+  clearSearch(){this.mode='folder';this.term='';$('#q').value='';return this.load()},
+  /* ---- kilde: Pc og diske eller Google Drev ---- */
+  setSrc(s){
+    if(s!=='drive')s='local';
+    if(s===this.src){this.updateSrcUI();return Promise.resolve()}
+    if(this.src==='local')this.pathL=this.path;else this.pathD=this.path;
+    this.tok++;this.src=s;this.path=s==='local'?this.pathL:this.pathD;
+    this.mode='folder';this.term='';this.sel.clear();this.anchor=-1;$('#q').value='';
+    this.updateSrcUI();
+    if(s==='local')return this.load();
+    this.folders=[];this.files=[];this.view=[];$('#rows').replaceChildren();this.status('');this.busy=false;this.updateBar();
+    if(document.body.classList.contains('disc'))return Promise.resolve();
+    return this.loaded?this.load():this.openRoot();
+  },
+  updateSrcUI(){
+    const loc=this.src==='local';document.body.classList.toggle('src-drive',!loc);
+    $$('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===this.src));
+    $('#q').placeholder=loc?'Søg i tilføjede mapper og filer':'Søg i hele Drev (kun lyd)';
+    this.renderCrumbs();this.updateBar();
+  },
+  /* kontrollerer, at stien stadig findes (en mappe kan være fjernet eller læst om) */
+  fixPath(){
+    if(this.src!=='local')return;
+    for(let i=1;i<this.path.length;i++){const p=this.path[i];
+      if(!(Local.nodes.has(p.id)||(i===1&&Local.roots.has(p.id.slice(6))))){this.path.length=i;break}}
+  },
+  localChanged(toRoot){
+    if(toRoot&&this.pathL)this.pathL.length=1;
+    if(this.src!=='local')return Promise.resolve();
+    return this.load();
+  },
+  async loadLocal(){
+    const tok=++this.tok;this.mode='folder';this.term='';this.sel.clear();this.anchor=-1;this.fixPath();this.renderCrumbs();this.busy=false;
+    const id=this.cur().id;let note='';
+    if(id==='local:'){const it=Local.rootItems();this.folders=it.folders;this.files=it.files}
+    else{const n=Local.nodes.get(id);
+      if(n){this.folders=n.dirs;this.files=n.files}
+      else{this.folders=[];this.files=[];note='Mappen skal åbnes igen. Tryk på Åbn igen under Pc og diske.'}}
+    await this.needStats(tok);if(tok!==this.tok)return;
+    this.applyView();if(note)this.status(note);
+  },
+  async searchLocal(term){
+    const tok=++this.tok;this.mode='search';this.term=term;this.sel.clear();this.anchor=-1;this.renderCrumbs();this.busy=false;
+    const t=term.toLowerCase();this.folders=[];this.files=Local.allFiles().filter(f=>f.rel.toLowerCase().includes(t));
+    await this.needStats(tok);if(tok!==this.tok)return;
+    this.applyView();
+  },
+  /* sortering efter størrelse eller dato kræver, at alle filer i visningen er læst én gang */
+  async needStats(tok){
+    if(this.src!=='local'||this.sort.k==='name')return;
+    const todo=this.files.filter(f=>f.getFile&&!f.statted);if(!todo.length)return;
+    let n=0;this.status('Læser størrelse og dato… 0 af '+nf(todo.length));
+    await pool(todo,12,async f=>{if(tok!==this.tok)return;await Local.stat(f);n++;if(n%100===0&&tok===this.tok)this.status('Læser størrelse og dato… '+nf(n)+' af '+nf(todo.length))});
+  },
+  async resort(){
+    if(this.src!=='local'){this.applyView();return}
+    const tok=++this.tok;await this.needStats(tok);if(tok!==this.tok)return;this.applyView();
+  },
+  /* størrelse og dato hentes kun for de rækker, der vises */
+  statRows(from,to){
+    if(this.src!=='local')return;
+    const view=this.view,items=[];
+    for(let i=from;i<to;i++){const f=view[i];if(f&&f.getFile&&!f.statted)items.push([i,f])}
+    if(!items.length)return;
+    pool(items,8,async([i,f])=>{
+      await Local.stat(f);if(this.view!==view)return;
+      const r=$('#rows').children[i];
+      if(r&&+r.dataset.i===i){const sz=r.querySelector('.sz'),md=r.querySelector('.md');if(sz)sz.textContent=fmtSize(f.size);if(md)md.textContent=fmtDate(f.modifiedTime)}
+    });
+  },
+  emptyText(){
+    if(this.mode==='search')return 'Ingen lydfiler fundet.';
+    if(this.src==='local'&&this.path.length===1)return 'Ingen mapper eller filer endnu. Tilføj en mappe eller nogle filer ovenfor, eller træk dem hertil.';
+    return 'Ingen mapper eller lydfiler her.';
+  },
+  renderCrumbs(){
+    const c=$('#crumbs');if(!c)return;
+    if(this.mode==='search'){c.replaceChildren(h('button',{type:'button',text:'← Tilbage til '+this.cur().name,onclick:()=>this.clearSearch()}),h('span',{class:'sepc',text:'›'}),h('button',{type:'button',text:'Søgning: «'+this.term+'»'}));return}
+    c.replaceChildren(...this.path.flatMap((p,i)=>[i?h('span',{class:'sepc',text:'›'}):null,h('button',{type:'button',text:p.name,onclick:()=>this.goTo(i)})]).filter(Boolean));
+  },
+  updateSortUI(){const L={name:'Navn',size:'Størrelse',modifiedTime:'Ændret'};
+    $$('.thead button').forEach(b=>{const k=b.dataset.k,on=this.sort.k===k;b.classList.toggle('on',on);b.textContent=L[k]+(on?(this.sort.d>0?' ▲':' ▼'):'')})},
+  applyView(){
+    const {k,d}=this.sort,keep=new Set([...this.folders,...this.files].map(f=>f.id));
+    for(const id of [...this.sel])if(!keep.has(id))this.sel.delete(id);
+    const fo=[...this.folders].sort(k==='size'?this.cmp('name',1):this.cmp(k,d)),fi=[...this.files].sort(this.cmp(k,d));
+    this.view=fo.concat(fi);this.updateSortUI();
+    const rows=$('#rows');rows.replaceChildren();rows.scrollTop=0;this.shown=0;
+    if(!this.view.length)rows.append(h('div',{class:'empty',text:this.emptyText()}));
+    else{this.renderMore();let g=0;while(this.shown<this.view.length&&rows.scrollHeight<=rows.clientHeight+400&&g++<20)this.renderMore()}
+    this.status(this.mode==='search'?this.files.length+' lydfiler fundet':this.folders.length+(this.folders.length===1?' mappe, ':' mapper, ')+this.files.length+(this.files.length===1?' lydfil':' lydfiler'));
+    this.updateBar();
+  },
+  mkRow(f,i){
+    const isF=f.mimeType===Drive.FOLDER,cb=h('input',{type:'checkbox'});cb.checked=this.sel.has(f.id);
+    return h('div',{class:'row gr'+(isF?' fld':'')+(cb.checked?' sel':''),'data-i':i},
+      h('span',{class:'ck'},cb),
+      h('span',{class:'nm',title:f.name},h('span',{class:'ic',text:isF?'📁':'♪'}),h('span',{class:'tx',text:f.name})),
+      h('span',{class:'sz',text:isF?'':fmtSize(f.size)}),h('span',{class:'md',text:fmtDate(f.modifiedTime)}));
+  },
+  renderMore(){
+    if(this.shown>=this.view.length)return;
+    const rows=$('#rows'),end=Math.min(this.view.length,this.shown+this.CH),frag=document.createDocumentFragment();
+    for(let i=this.shown;i<end;i++)frag.append(this.mkRow(this.view[i],i));
+    rows.append(frag);const from=this.shown;this.shown=end;this.statRows(from,end);
+  },
+  /* ---- markering ---- */
+  onClick(e){
+    const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i,f=this.view[i];if(!f)return;
+    const isCb=e.target.matches('input[type=checkbox]'),mod=e.ctrlKey||e.metaKey;
+    if(f.mimeType===Drive.FOLDER&&e.target.closest('.nm')&&!mod&&!e.shiftKey){this.enter(f);return}
+    if(e.shiftKey&&this.anchor>=0){
+      const a=Math.min(this.anchor,i),b=Math.max(this.anchor,i);if(!mod&&!isCb)this.sel.clear();
+      for(let j=a;j<=b;j++)this.sel.add(this.view[j].id);
+    }else if(mod||isCb){if(this.sel.has(f.id))this.sel.delete(f.id);else this.sel.add(f.id);this.anchor=i}
+    else{this.sel.clear();this.sel.add(f.id);this.anchor=i}
+    this.refreshSel();
+  },
+  selectAll(on){this.sel.clear();if(on)for(const f of this.view)this.sel.add(f.id);this.refreshSel()},
+  refreshSel(){
+    const kids=$('#rows').children;
+    for(let i=0;i<kids.length&&i<this.shown;i++){const r=kids[i],f=this.view[+r.dataset.i];if(!f)continue;const on=this.sel.has(f.id);r.classList.toggle('sel',on);const cb=r.querySelector('input');if(cb)cb.checked=on}
+    this.updateBar();
+  },
+  selItems(){return this.view.filter(f=>this.sel.has(f.id))},
+  selAudio(){return this.selItems().filter(f=>f.mimeType!==Drive.FOLDER)},
+  updateBar(){
+    const n=this.sel.size,au=this.selAudio().length,fm=this.mode==='folder';
+    $('#selInfo').textContent=n?n+' valgt'+(au!==n?' ('+au+' lydfiler)':''):'';
+    $('#bPlay').disabled=!au;$('#bQueue').disabled=!au;$('#bToList').disabled=!au;$('#bDl').disabled=!au;
+    const virt=this.sel.has('computers')||this.cur().id==='computers';
+    $('#bMove').disabled=!n||this.busy||virt;$('#bRename').disabled=n!==1||virt;$('#bNew').disabled=!fm||this.cur().id==='computers';$('#bArtist').disabled=!fm||!this.files.length;
+    $('#bUndo').disabled=!safeJson(LS_UNDO,null);
+    for(const id of ['bMove','bNew','bRename','bDl','bArtist','bUndo'])$('#'+id).hidden=this.src==='local';
+    const sa=$('#selAll');sa.checked=!!this.view.length&&n===this.view.length;
+  },
+  /* ---- handlinger ---- */
+  playFrom(f){
+    const files=this.view.filter(x=>x.mimeType!==Drive.FOLDER),i=files.findIndex(x=>x.id===f.id);
+    if(i>=0)Player.setQueue(files.map(trackOf),i);
+  },
+  async act(a){
+    try{
+      const items=this.selItems(),files=this.selAudio();
+      if(this.src==='local'&&['move','new','rename','dl','artist'].includes(a))return;
+      if(a==='play'){if(!files.length){toast('Vælg en eller flere sange først.');return}
+        if(files.length===1)this.playFrom(files[0]);else Player.setQueue(files.map(trackOf),0)}
+      else if(a==='queue'){if(!files.length){toast('Vælg en eller flere sange først.');return}Player.add(files.map(trackOf))}
+      else if(a==='list'){if(!files.length){toast('Vælg en eller flere sange først.');return}
+        const id=await pickList();if(!id)return;const n=Lists.addTracks(id,files);const l=Lists.get(id);
+        toast(n+' føjet til «'+(l?l.name:'')+'»'+(n<files.length?' ('+(files.length-n)+' var der allerede)':'')+'.')}
+      else if(a==='move')await this.moveSel(items);
+      else if(a==='new'){const name=await promptText('Ny mappe','Navn på den nye mappe');if(!name)return;
+        await Drive.createFolder(name,this.cur().id);toast('Mappen «'+name+'» er oprettet.');await this.load()}
+      else if(a==='rename'){if(items.length!==1)return;const f=items[0],name=await promptText('Omdøb','Nyt navn',f.name);if(!name||name===f.name)return;
+        const r=await Drive.rename(f.id,name);f.name=(r&&r.name)||name;this.applyView();toast('Omdøbt til «'+f.name+'».')}
+      else if(a==='dl')await this.download(files);
+      else if(a==='artist')await this.artistSort();
+    }catch(e){toast('Handlingen mislykkedes: '+(e.message||e),6000)}
+  },
+  async download(files){
+    if(!files.length)return;let ok=0;
+    for(let i=0;i<files.length;i++){
+      const f=files[i];toast('Henter «'+f.name+'» ('+(i+1)+' af '+files.length+')…',60000);
+      try{const r=await Drive.media(f.id),b=await r.blob(),u=URL.createObjectURL(b),a=h('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok++}
+      catch(e){toast('Kunne ikke hente «'+f.name+'»: '+(e.message||e),5000);await sleep(1200)}
+    }
+    toast(ok+' af '+files.length+' filer downloadet.');
+  },
+  /* ---- flytning (kun files.update med addParents/removeParents) ---- */
+  async moveItems(items,targetId){
+    const done=[],failed=[],curId=this.cur().id,fm=this.mode==='folder';
+    await pool(items,4,async f=>{
+      const old=Array.isArray(f.parents)?f.parents:[];if(old.length===1&&old[0]===targetId)return;
+      const rem=fm?[curId]:old;
+      try{const r=await Drive.move(f.id,targetId,rem.join(','));f.parents=(r&&r.parents)||[targetId];done.push({id:f.id,name:f.name,from:rem,to:targetId})}
+      catch(e){failed.push(f.name)}
+    });
+    if(done.length){lsSet(LS_UNDO,{t:Date.now(),moves:done})}
+    return{done,failed};
+  },
+  afterMove(done){
+    const ids=new Set(done.map(m=>m.id));
+    if(this.mode==='folder'){this.folders=this.folders.filter(f=>!ids.has(f.id));this.files=this.files.filter(f=>!ids.has(f.id))}
+    this.sel.clear();this.applyView();
+  },
+  async moveSel(items){
+    if(!items.length)return;
+    const t=await pickFolder('Flyt '+items.length+(items.length===1?' element':' elementer')+' til mappe',items.filter(f=>f.mimeType===Drive.FOLDER).map(f=>f.id));
+    if(!t)return;
+    if(this.mode==='folder'&&t.id===this.cur().id){toast('Elementerne ligger allerede i den mappe.');return}
+    toast('Flytter…',60000);
+    const {done,failed}=await this.moveItems(items,t.id);this.afterMove(done);
+    toast(done.length+' flyttet til «'+t.name+'»'+(failed.length?'\n'+failed.length+' mislykkedes.':'.'),5000);
+  },
+  /* ---- Sortér efter kunstner ---- */
+  parseArtist(name){
+    const base=String(name).replace(/\.[^.\\/]+$/,''),re=/^\s*(.+?)\s+[-–—]\s+(.+?)\s*$/;
+    let m=base.match(re);
+    const stripped=base.replace(/^\s*\d{1,3}\s*[-.)]\s*/,'');
+    if(stripped!==base){const m2=stripped.match(re);if(m2)m=m2}
+    if(!m)return null;
+    const artist=m[1].replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim().replace(/\.+$/,'').slice(0,100),title=m[2].trim();
+    return artist&&title?artist:null;
+  },
+  async artistSort(){
+    if(this.mode!=='folder'){toast('Sortering virker kun i en mappe.');return}
+    const here=this.cur(),existing=new Map();
+    for(const f of this.folders)if(!existing.has(f.name.toLowerCase()))existing.set(f.name.toLowerCase(),f);
+    const plan=[],stay=[],groups=new Map();
+    for(const f of this.files){
+      const a=this.parseArtist(f.name);if(!a){stay.push(f);continue}
+      const key=a.toLowerCase();let g=groups.get(key);
+      if(!g){const ex=existing.get(key);g={name:ex?ex.name:a,id:ex?ex.id:null,files:[]};groups.set(key,g)}
+      g.files.push(f);plan.push({f,g});
+    }
+    if(!plan.length){toast('Ingen filer har navne som «Kunstner - Titel». Der er intet at sortere.');return}
+    const nNew=[...groups.values()].filter(g=>!g.id).length;
+    const ok=await modal('Sortér efter kunstner: forhåndsvisning',()=>{
+      const lim=500,tb=h('table',{class:'ptab'},h('tr',null,h('th',{text:'Fil'}),h('th',{text:'Flyttes til undermappe'})));
+      plan.slice(0,lim).forEach(p=>tb.append(h('tr',null,h('td',{text:p.f.name}),h('td',{class:p.g.id?'':'nw',text:p.g.name+(p.g.id?'':' (ny mappe)')}))));
+      return h('div',null,
+        h('p',{class:'hint',style:'margin-bottom:10px',text:plan.length+' filer flyttes til '+groups.size+' mapper ('+nNew+' nye). '+stay.length+' filer uden «Kunstner - Titel» bliver liggende. Der flyttes først, når du bekræfter.'}),
+        tb,plan.length>lim?h('p',{class:'hint',style:'margin-top:8px',text:'… og '+(plan.length-lim)+' flere'}):null);
+    },[{t:'Annuller',run:()=>false},{t:'Flyt '+plan.length+' filer',primary:true,run:()=>true}]);
+    if(!ok)return;
+    this.busy=true;this.updateBar();
+    try{
+      toast('Opretter mapper…',60000);
+      for(const g of groups.values())if(!g.id){const r=await Drive.createFolder(g.name,here.id);g.id=r.id}
+      let n=0,fail=0;const doneAll=[];
+      /* hver gruppe flyttes for sig, så fortryd-posten samler alt */
+      const items=plan.map(p=>({f:p.f,to:p.g.id}));
+      await pool(items,4,async it=>{
+        const old=Array.isArray(it.f.parents)?it.f.parents:[here.id],rem=[here.id];
+        try{await Drive.move(it.f.id,it.to,rem.join(','));doneAll.push({id:it.f.id,name:it.f.name,from:rem,to:it.to});n++;if(n%10===0)toast('Flytter… '+n+' af '+items.length,60000)}
+        catch(e){fail++}
+      });
+      if(doneAll.length)lsSet(LS_UNDO,{t:Date.now(),moves:doneAll});
+      toast(n+' filer sorteret efter kunstner'+(fail?'\n'+fail+' mislykkedes.':'.')+'\nBrug Fortryd sidste flytning, hvis det ikke blev rigtigt.',7000);
+    }catch(e){toast('Sortering stoppede: '+(e.message||e),6000)}
+    this.busy=false;await this.load();
+  },
+  async undoLast(){
+    if(this.src==='local')return;
+    const u=safeJson(LS_UNDO,null);if(!u||!Array.isArray(u.moves)||!u.moves.length){toast('Der er ingen flytning at fortryde.');this.updateBar();return}
+    if(!await confirmBox('Fortryd sidste flytning','Flytter '+u.moves.length+(u.moves.length===1?' element':' elementer')+' tilbage til deres oprindelige mapper.','Fortryd flytning'))return;
+    toast('Fortryder…',60000);let ok=0,fail=0;
+    await pool(u.moves,4,async m=>{try{await Drive.move(m.id,(m.from||[]).join(','),m.to);ok++}catch(e){fail++}});
+    if(!fail)try{localStorage.removeItem(LS_UNDO)}catch(e){}
+    toast(ok+' flyttet tilbage'+(fail?'\n'+fail+' mislykkedes. Fortryd-posten er gemt, så du kan prøve igen.':'.'),6000);
+    if(this.mode==='search')await this.search(this.term);else await this.load();
+  }
+};
+
+/* ================= UI ================= */
+const FXDEF=[
+ {k:'comp',t:'Kompressor',d:'Jævner lydstyrken, så lyden ikke bliver skarp eller overstyrer.',c:[
+  {l:'Tærskel',min:-60,max:0,step:1,p:'thr',u:' dB'},{l:'Ratio',min:1,max:20,step:.1,p:'ratio',u:':1'},{l:'Knæ',min:0,max:40,step:1,p:'knee',u:' dB'},
+  {l:'Attack',min:0,max:100,step:1,p:'atk',u:' ms'},{l:'Release',min:10,max:1000,step:5,p:'rel',u:' ms'},{l:'Makeup',min:-12,max:18,step:.5,p:'makeup',u:' dB'}]},
+ {k:'bass',t:'Bas-forstærker',d:'Skaber overtoner af bassen, så den høres fyldigere uden at presse den dybe bas ud af små højttalere.',c:[
+  {l:'Mængde',min:0,max:100,step:1,p:'amt',u:' %'},{l:'Frekvens',min:50,max:160,step:1,p:'f',u:' Hz'}]},
+ {k:'air',t:'Klarhed (exciter)',d:'Tilfører luft og detalje i toppen.',c:[{l:'Mængde',min:0,max:100,step:1,p:'amt',u:' %'}]},
+ {k:'width',t:'Stereo-bredde',d:'0 % = mono, 100 % = original, 200 % = ekstra bredt.',c:[{l:'Bredde',min:0,max:200,step:1,p:'w',u:' %'}]},
+ {k:'loud',t:'Loudness',d:'Løfter bas og diskant ved lav lyttestyrke.',c:[{l:'Mængde',min:0,max:100,step:1,p:'amt',u:' %'}]},
+ {k:'room',t:'Rumklang',d:'Dæmpet rum, der gør lyden mere stor. Brug sparsomt.',c:[{l:'Mængde',min:0,max:100,step:1,p:'amt',u:' %'}]},
+ {k:'lim',t:'Limiter',d:'Beskytter mod forvrængning og klip.',c:[{l:'Loft',min:-12,max:0,step:.5,p:'ceil',u:' dB'}]},
+ {k:'hpf',t:'Højpasfilter',d:'Fjerner dyb rumlen, som små højttalere ikke kan gengive.',c:[{l:'Frekvens',min:20,max:150,step:1,p:'f',u:' Hz'}]},
+];
+const THEMES={aurora:['#6ee7ff','#9b7bff'],ember:['#ffb36b','#ff5f7e'],mint:['#7dffb3','#35c9ff']};
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const ICON_PW='<svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
+const ui={
+  upd:[],col:{a:'#6ee7ff',b:'#9b7bff'},volF:null,masterF:null,tab:'lib',
+  applyTheme(n){const t=THEMES[n]||THEMES.aurora;S.theme=n in THEMES?n:'aurora';
+    document.documentElement.style.setProperty('--a1',t[0]);document.documentElement.style.setProperty('--a2',t[1]);this.col={a:t[0],b:t[1]};
+    $$('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.theme));save()},
+  /* vandret slider */
+  fill(inp){const mn=+inp.min,mx=+inp.max,v=+inp.value,p=mx>mn?(v-mn)/(mx-mn)*100:0;
+    inp.style.setProperty('--tr',`linear-gradient(90deg,var(--a1) ${p}%,#ffffff1a ${p}%)`)},
+  slider(inp,get,set,fmt){
+    const f=()=>{inp.value=get();this.fill(inp);if(fmt)fmt(get())};
+    inp.addEventListener('input',()=>{set(parseFloat(inp.value));this.fill(inp);if(fmt)fmt(get());Engine.applyAll();save()});
+    f();this.upd.push(f);return f},
+  /* rotary knob */
+  knob({label,min,max,step=1,get,set,fmt,def,big,after}){
+    const el=document.createElement('div');el.className='knob'+(big?' big':'');
+    el.innerHTML=`<svg viewBox="0 0 64 64"><path class="kt"/><path class="kv"/><circle class="kc" cx="32" cy="32" r="17"/><line class="ki"/></svg><div class="kl">${label}</div><div class="kn"></div>`;
+    const R=25,pt=a=>[32+R*Math.cos(a*Math.PI/180),32+R*Math.sin(a*Math.PI/180)],
+      arc=(a0,a1)=>{if(Math.abs(a1-a0)<.5)return'';const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return`M${x0} ${y0}A${R} ${R} 0 ${Math.abs(a1-a0)>180?1:0} ${a1>a0?1:0} ${x1} ${y1}`},
+      bip=min<0&&max>0,z=bip?(0-min)/(max-min):0,ang=t=>135+270*t;
+    $('.kt',el).setAttribute('d',arc(135,405));
+    const f=()=>{const v=get(),t=clamp((v-min)/(max-min),0,1),a=ang(t);
+      $('.kv',el).setAttribute('d',arc(ang(z),a));const[x0,y0]=[32+9*Math.cos(a*Math.PI/180),32+9*Math.sin(a*Math.PI/180)],[x1,y1]=[32+15*Math.cos(a*Math.PI/180),32+15*Math.sin(a*Math.PI/180)];
+      const ln=$('.ki',el);ln.setAttribute('x1',x0);ln.setAttribute('y1',y0);ln.setAttribute('x2',x1);ln.setAttribute('y2',y1);
+      $('.kn',el).textContent=fmt?fmt(v):v};
+    const apply=v=>{v=clamp(Math.round(v/step)*step,min,max);v=+v.toFixed(4);set(v);f();Engine.applyAll();save();if(after)after()};
+    let d=null;
+    el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);d={y:e.clientY,v:get()};e.preventDefault()});
+    el.addEventListener('pointermove',e=>{if(!d)return;apply(d.v+(d.y-e.clientY)/(e.shiftKey?700:170)*(max-min))});
+    const end=()=>{d=null};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+    el.addEventListener('wheel',e=>{e.preventDefault();apply(get()+(e.deltaY<0?1:-1)*step*(e.shiftKey?1:Math.max(1,Math.round((max-min)/step/60))))},{passive:false});
+    el.addEventListener('dblclick',()=>{if(def!==undefined)apply(def)});
+    f();this.upd.push(f);el._f=f;return el},
+  setTab(t){
+    if(!['lib','lists','fx'].includes(t))t='lib';
+    this.tab=t;P.tab=t;saveP();document.body.dataset.tab=t;
+    $$('[data-tab]').forEach(s=>{if(s.tagName==='SECTION')s.hidden=s.dataset.tab!==t});
+    $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  },
+  setConnected(on){document.body.classList.toggle('disc',!on)},
+  init(){
+    this.applyTheme(S.theme);
+    $$('#themes button').forEach(b=>b.addEventListener('click',()=>this.applyTheme(b.dataset.t)));
+    const mk=this.knob({label:'Master',min:0,max:100,step:1,def:75,get:()=>S.fx.vol,set:v=>S.fx.vol=v,fmt:v=>Math.round(v)+'%',after:()=>this.volF&&this.volF()});
+    this.masterF=mk._f;$('#masterK').appendChild(mk);
+    this.volF=this.slider($('#vol'),()=>S.fx.vol,v=>S.fx.vol=v,v=>{$('#volV').textContent=Math.round(v)+'%';if(this.masterF)this.masterF()});
+    $$('#tabs button').forEach(b=>b.addEventListener('click',()=>this.setTab(b.dataset.t)));
+    $('#eqOn').checked=S.fx.eq.on;$('#eqOn').addEventListener('change',e=>{S.fx.eq.on=e.target.checked;Engine.applyAll();save()});
+    $('#eqReset').addEventListener('click',()=>{S.fx.eq=defaultFx().eq;S.preset='';solveEq();Engine.applyAll();save();this.refresh()});
+    this.buildPresets();this.buildFx();this.eqInit();this.setTab(P.tab);this.refresh();
+  },
+  buildPresets(){
+    const el=$('#presets');el.innerHTML='';
+    PRESETS.forEach(p=>{const b=document.createElement('button');b.textContent=p.n;b.title=p.d;
+      b.addEventListener('click',()=>{const keep={vol:S.fx.vol,in:S.fx.in};const g8=p.fx.eq&&p.fx.eq.g;S.fx=deepMerge(defaultFx(),Object.assign({},p.fx,{eq:{on:true}}));
+        S.fx.vol=keep.vol;S.fx.in=keep.in;if(g8)S.fx.eq.c=curveFrom(g8);S.preset=p.n;solveEq();
+        Engine.applyAll();save();this.upd.forEach(f=>f());this.refresh();$$('.fx').forEach(x=>x._sync&&x._sync())});el.appendChild(b)});
+  },
+  buildFx(){
+    const g=$('#fxgrid');g.innerHTML='';const D=defaultFx();
+    const card=(key,title,desc,ctl,hasOn=true)=>{
+      const d=document.createElement('div');d.className='fx';
+      d.innerHTML=`<div class="fx-h"><h3>${title}</h3>${hasOn?`<button class="pw" title="Til/fra">${ICON_PW}</button>`:''}</div><div class="d">${desc}</div><div class="knobs"></div>`;
+      const pw=$('.pw',d),kn=$('.knobs',d);
+      if(pw){const f=()=>{pw.classList.toggle('on',S.fx[key].on);d.classList.toggle('off',!S.fx[key].on)};d._sync=f;
+        pw.addEventListener('click',()=>{S.fx[key].on=!S.fx[key].on;f();Engine.applyAll();save()});f()}
+      for(const c of ctl)kn.appendChild(this.knob({label:c.l,min:c.min,max:c.max,step:c.step,
+        def:c.def!==undefined?c.def:(c.p?D[key][c.p]:0),get:()=>c.get?c.get():S.fx[key][c.p],set:v=>c.set?c.set(v):S.fx[key][c.p]=v,
+        fmt:v=>(Math.abs(c.step)<1?v.toFixed(1):Math.round(v))+(c.u||'')}));
+      g.appendChild(d)};
+    for(const f of FXDEF)card(f.k,f.t,f.d,f.c);
+    card('in','Indgang','Trim af signalet ind i kæden, hvis lyden er for svag eller overstyrer.',[{l:'Trim',min:-18,max:12,step:.5,u:' dB',def:0,get:()=>S.fx.in,set:v=>S.fx.in=v}],false);
+  },
+  updateBanners(){
+    const b=[];
+    if(typeof AudioContext==='undefined')b.push(['bad','Din browser understøtter ikke Web Audio. Brug nyeste Chrome eller Edge.']);
+    if(Lists.loadFailed)b.push(['','Spillelisterne kunne ikke hentes fra Drev. Ændringer gemmes kun lokalt, og filen på Drev bliver ikke overskrevet.']);
+    $('#banners').replaceChildren(...b.map(x=>h('div',{class:'ban '+x[0],text:x[1]})));
+  },
+  refresh(){
+    $$('#presets button').forEach((b,i)=>b.classList.toggle('on',PRESETS[i].n===S.preset));
+    $('#eqOn').checked=S.fx.eq.on;this.updateBanners();
+  },
+  /* ---- EQ canvas ---- */
+  eqInit(){
+    const cv=$('#eqc');this.cv=cv;this.x=cv.getContext('2d');this.drag=null;this.hover=null;this.sig=.07;
+    this.fr=new Float32Array(256).map((_,i)=>20*Math.pow(1000,i/255));this.mag=new Float32Array(256);this.ph=new Float32Array(256);this.tot=new Float32Array(256);
+    const U=EQ_F.map(f=>Math.log10(f/20)/3),pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,r.width,r.height]};
+    const gOf=(py,h)=>clamp((.5-py/h)*30,-15,15);
+    cv.addEventListener('pointerdown',e=>{const[px,py,w,h]=pos(e);cv.setPointerCapture(e.pointerId);
+      if(!S.fx.eq.on){S.fx.eq.on=true;$('#eqOn').checked=true}
+      this.drag={u0:px/w,g0:gOf(py,h),snap:S.fx.eq.c.slice()}});
+    cv.addEventListener('pointermove',e=>{const[px,py,w,h]=pos(e);this.hover={u:clamp(px/w,0,1),py};
+      if(this.drag){const d=this.drag,delta=gOf(py,h)-d.g0,s2=2*this.sig*this.sig;
+        S.fx.eq.c=d.snap.map((v,i)=>Math.round(clamp(v+delta*Math.exp(-Math.pow(U[i]-d.u0,2)/s2),-15,15)*10)/10);
+        S.preset='';solveEq();Engine.applyAll();save();this.refresh()}});
+    const end=()=>{this.drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('pointerleave',()=>{this.hover=null;$('#eqread').textContent=' '});
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.sig=clamp(this.sig*Math.exp(e.deltaY*.001),.02,.3)},{passive:false});
+    solveEq();
+    const loop=()=>{try{this.draw()}catch(e){}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  },
+  frame:0,smIn:-90,smOut:-90,
+  draw(){
+    const cv=this.cv,r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+    if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;this.pk=null}
+    const x=this.x,A=this.col.a,B=this.col.b;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+    const fx=f=>(Math.log10(f/20)/3)*w,gy=g=>(.5-g/30)*h;
+    // gitter
+    x.lineWidth=1;x.font='10.5px "Segoe UI",sans-serif';x.textAlign='center';
+    for(const f of[30,50,100,200,500,1000,2000,5000,10000]){const px=Math.round(fx(f))+.5;x.strokeStyle='rgba(255,255,255,.05)';x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.stroke();x.fillStyle='rgba(255,255,255,.28)';x.fillText(f>=1000?(f/1000)+'k':f,px,h-7)}
+    x.textAlign='left';for(const g of[-12,-6,0,6,12]){const py=Math.round(gy(g))+.5;x.strokeStyle=g===0?'rgba(255,255,255,.14)':'rgba(255,255,255,.05)';x.setLineDash(g===0?[]:[2,5]);x.beginPath();x.moveTo(0,py);x.lineTo(w,py);x.stroke();x.setLineDash([]);x.fillStyle='rgba(255,255,255,.28)';x.fillText((g>0?'+':'')+g+' dB',10,py-5)}
+    // spektrum
+    const mon=Engine.monitor();let grC=0,grL=0,inL=-90,outL=-90;
+    if(mon&&mon.ctx.state!=='closed'){
+      const n=mon.anOut.frequencyBinCount,a=new Float32Array(n),b=new Float32Array(n);mon.anOut.getFloatFrequencyData(a);mon.anIn.getFloatFrequencyData(b);
+      const nyq=mon.ctx.sampleRate/2,N=Math.floor(w/2)+1;if(!this.pk||this.pk.length!==N)this.pk=new Float32Array(N).fill(-100);
+      const val=(arr,px)=>{const f=20*Math.pow(1000,px/w),bi=clamp(f/nyq*n,0,n-1),i0=Math.floor(bi);return arr[i0]+(arr[Math.min(n-1,i0+1)]-arr[i0])*(bi-i0)};
+      const yy=v=>h*(1-clamp((v+100)/80,0,1));
+      const trace=(arr,close)=>{x.beginPath();x.moveTo(0,close?h:yy(val(arr,0)));for(let px=0;px<=w;px+=2){const y=yy(val(arr,px));close||px>0?x.lineTo(px,y):0}if(close){x.lineTo(w,h);x.closePath()}};
+      trace(b,false);x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1.2;x.stroke();
+      trace(a,true);const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,rgba(A,.5));gr.addColorStop(.55,rgba(B,.2));gr.addColorStop(1,rgba(B,.02));x.fillStyle=gr;x.fill();
+      trace(a,false);x.strokeStyle=rgba(A,.95);x.lineWidth=1.6;x.shadowColor=A;x.shadowBlur=14;x.stroke();x.shadowBlur=0;
+      // peak-hold
+      x.beginPath();for(let i=0;i<N;i++){const v=val(a,i*2);this.pk[i]=Math.max(v,this.pk[i]-.35);const y=yy(this.pk[i]);i?x.lineTo(i*2,y):x.moveTo(0,y)}x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1;x.setLineDash([1,3]);x.stroke();x.setLineDash([]);
+      grC=mon.comp.reduction||0;grL=mon.lim.reduction||0;inL=this.lvlOf(mon.anIn,'in');outL=this.lvlOf(mon.anOut,'out');
+    }
+    // streng
+    const d=dummy(),on=S.fx.eq.on;d.f.forEach((f,i)=>f.gain.value=on?EQA[i]:0);
+    const tot=this.tot.fill(0);d.f.forEach(f=>{f.getFrequencyResponse(this.fr,this.mag,this.ph);for(let i=0;i<256;i++)tot[i]+=20*Math.log10(this.mag[i])});
+    const path=()=>{x.beginPath();for(let i=0;i<256;i++){const px=fx(this.fr[i]),py=gy(clamp(tot[i],-15,15));i?x.lineTo(px,py):x.moveTo(px,py)}};
+    path();x.lineTo(w,gy(0));x.lineTo(0,gy(0));x.closePath();const fg=x.createLinearGradient(0,0,0,h);fg.addColorStop(0,on?rgba(A,.28):'rgba(255,255,255,.05)');fg.addColorStop(.5,on?rgba(B,.12):'rgba(255,255,255,.02)');fg.addColorStop(1,rgba(B,.0));x.fillStyle=fg;x.fill();
+    path();x.strokeStyle=on?'#fff':'rgba(255,255,255,.35)';x.lineWidth=3;x.lineJoin='round';x.lineCap='round';x.shadowColor=on?A:'transparent';x.shadowBlur=18;x.stroke();x.shadowBlur=0;
+    // hover / træk
+    const hv=this.drag?{u:this.drag.u0}:this.hover;
+    if(hv){const idx=clamp(Math.round(hv.u*255),0,255),px=hv.u*w,py=gy(clamp(tot[idx],-15,15)),sw=this.sig*w;
+      const gg=x.createLinearGradient(px-sw*2.2,0,px+sw*2.2,0);gg.addColorStop(0,rgba(A,0));gg.addColorStop(.5,rgba(A,this.drag?.16:.08));gg.addColorStop(1,rgba(A,0));x.fillStyle=gg;x.fillRect(px-sw*2.2,0,sw*4.4,h);
+      x.strokeStyle=rgba(A,.35);x.lineWidth=1;x.beginPath();x.moveTo(Math.round(px)+.5,0);x.lineTo(Math.round(px)+.5,h);x.stroke();
+      x.beginPath();x.arc(px,py,this.drag?9:6.5,0,7);x.fillStyle='#fff';x.shadowColor=A;x.shadowBlur=16;x.fill();x.shadowBlur=0;x.lineWidth=2.5;x.strokeStyle=A;x.stroke();
+      const f=this.fr[idx];if(this.frame%3===0){const rd=$('#eqread');rd.textContent=(f>=1000?(f/1000).toFixed(2)+' kHz':Math.round(f)+' Hz')+'  ·  '+(tot[idx]>0?'+':'')+tot[idx].toFixed(1)+' dB  ·  bredde '+Math.round(this.sig*100)}}
+    else if(this.frame%10===0)$('#eqread').textContent=' ';
+    ++this.frame;
+    if(this.frame%4===0){
+      const pc=db=>clamp((db+60)/60*100,0,100)+'%';
+      $('#mIn').style.width=pc(inL);$('#mInV').textContent=inL>-80?inL.toFixed(0)+' dB':'–';
+      $('#mOut').style.width=pc(outL);$('#mOutV').textContent=outL>-80?outL.toFixed(0)+' dB':'–';
+      $('#mComp').style.width=clamp(-grC/20*100,0,100)+'%';$('#mCompV').textContent=grC.toFixed(1)+' dB';
+      $('#mLim').style.width=clamp(-grL/12*100,0,100)+'%';$('#mLimV').textContent=grL.toFixed(1)+' dB';
+    }
+  },
+  lvlOf(an,key){const b=this['_b'+key]||(this['_b'+key]=new Float32Array(1024));an.getFloatTimeDomainData(b);let p=0;for(let i=0;i<1024;i++){const a=Math.abs(b[i]);if(a>p)p=a}
+    const d=toDb(p),k=key==='in'?'smIn':'smOut';this[k]=d>this[k]?d:this[k]-1.2;return this[k]}
+};
+
+/* ================= Forbindelse til Drev ================= */
+const Conn={
+  init(){
+    const cid=localStorage.getItem(LS_CID)||'';$('#clientId').value=cid;Drive.clientId=cid;
+    const fileProto=location.protocol==='file:';$('#fileWarn').hidden=!fileProto;
+    $('#connectBtn').addEventListener('click',()=>this.connect());
+    $('#clientId').addEventListener('keydown',e=>{if(e.key==='Enter')this.connect()});
+    $('#btnDisc').addEventListener('click',()=>{Drive.disconnect();ui.setConnected(false);Lists.detach();toast('Forbindelsen til Drev er afbrudt i denne session.')});
+    Drive.onAuthLost=()=>{ui.setConnected(false);Lists.detach()};
+  },
+  async connect(){
+    const id=$('#clientId').value.trim();
+    if(location.protocol==='file:'){$('#fileWarn').hidden=false;toast('Siden skal åbnes over https eller http://localhost, før du kan logge ind hos Google.',6000);return}
+    if(!id){toast('Indsæt dit OAuth-klient-id først.');return}
+    Drive.clientId=id;lsSet(LS_CID,id);
+    const btn=$('#connectBtn');btn.disabled=true;
+    try{
+      await Drive.connect();ui.setConnected(true);
+      if(Lib.src==='drive'&&!Lib.loaded)Lib.openRoot();
+      if(!Lists.driveLoaded||Lists.loadFailed)Lists.load();
+    }catch(e){toast('Kunne ikke forbinde til Drev: '+(e.message||e),7000)}
+    finally{btn.disabled=false}
+  }
+};
+
+/* ================= Tastatur ================= */
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.altKey||document.querySelector('.ovl'))return;
+  const t=e.target,tag=t&&t.tagName;
+  if(tag==='TEXTAREA'||tag==='SELECT'||(tag==='INPUT'&&!['range','checkbox','button'].includes(t.type)))return;
+  const rng=tag==='INPUT'&&t.type==='range';
+  if(e.code==='Space'){e.preventDefault();if(tag==='BUTTON'||tag==='INPUT')t.blur();Player.toggle();return}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    const dir=e.key==='ArrowRight'?1:-1;
+    if(e.ctrlKey||e.metaKey){e.preventDefault();dir>0?Player.next(false):Player.prev();return}
+    if(rng)return;e.preventDefault();Player.seekBy(dir*(e.shiftKey?15:5));return}
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    if(rng)return;e.preventDefault();
+    S.fx.vol=clamp(S.fx.vol+(e.key==='ArrowUp'?5:-5),0,100);Engine.applyAll();save();if(ui.volF)ui.volF();if(ui.masterF)ui.masterF();
+  }
+});
+
+/* ================= start ================= */
+window.__ES={Engine,S,ui,Drive,Player,Lib,Lists,Local};
+Player.init();
+ui.init();
+Lib.init();
+Lists.init();
+Lists.render();
+Conn.init();Local.init();
+ui.updateBanners();
+})();
+</script>
+</body>
+</html>
