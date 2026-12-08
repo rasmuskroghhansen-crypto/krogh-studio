@@ -275,22 +275,12 @@ body.disc #btnDisc{display:none}
 
   <section class="sec glass conn" id="connect">
     <h2>Forbind til Google Drev</h2>
-    <p class="hint">Krogh Studio afspiller musik direkte fra dit eget Google Drev. Lyden hentes kun, når du afspiller en sang, og gemmes ikke på disken. Indsæt dit OAuth-klient-id og tryk på knappen.</p>
+    <p class="hint">Krogh Studio afspiller musik direkte fra dit eget Google Drev. Lyden hentes kun, når du afspiller en sang, og gemmes ikke på disken. Tryk på knappen, og godkend hos Google.</p>
     <div class="row1">
-      <input type="text" id="clientId" placeholder="OAuth-klient-id (slutter på .apps.googleusercontent.com)" autocomplete="off" spellcheck="false">
+      <input type="hidden" id="clientId" placeholder="OAuth-klient-id (slutter på .apps.googleusercontent.com)" autocomplete="off" spellcheck="false">
       <button class="btn primary" id="connectBtn">Forbind til Drev</button>
     </div>
     <div class="ban bad warnbox" id="fileWarn" hidden>Siden er åbnet som en lokal fil. Google-login virker kun, når siden åbnes over https eller http://localhost. Åbn den fra en lokal webserver, fx http://localhost:8080/KroghMusik.html.</div>
-    <details class="help">
-      <summary>Sådan får du et klient-id</summary>
-      <ol>
-        <li>Opret et projekt i Google Cloud Console og aktivér Google Drive API.</li>
-        <li>Sæt skærmen til OAuth-samtykke op, og tilføj dig selv som testbruger.</li>
-        <li>Opret et OAuth-klient-id af typen Webapplikation.</li>
-        <li>Tilføj adressen, du åbner siden fra (fx http://localhost:8080), under tilladte JavaScript-oprindelser.</li>
-        <li>Indsæt klient-id'et ovenfor og tryk på Forbind til Drev. Id'et gemmes kun i denne browser.</li>
-      </ol>
-    </details>
   </section>
 
   <section class="sec glass" id="tabLib" data-tab="lib">
@@ -1749,7 +1739,7 @@ const ui={
 /* ================= Forbindelse til Drev ================= */
 const Conn={
   init(){
-    const cid=localStorage.getItem(LS_CID)||'';$('#clientId').value=cid;Drive.clientId=cid;
+    const cid='718001938091-ppi5iuse3gn2u06rrfklogh8pjpfs9ib.apps.googleusercontent.com';$('#clientId').value=cid;Drive.clientId=cid;
     const fileProto=location.protocol==='file:';$('#fileWarn').hidden=!fileProto;
     $('#connectBtn').addEventListener('click',()=>this.connect());
     $('#clientId').addEventListener('keydown',e=>{if(e.key==='Enter')this.connect()});
